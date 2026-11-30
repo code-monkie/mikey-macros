@@ -17,6 +17,13 @@ more. Part of Mikey's KISS addon set for WoW Forever (live launch 4 Nov 2026).
 - **Mikey commits and pushes.** Edit code and docs, then suggest a commit
   message; never commit or push. Merges go through PRs on
   `code-monkie/mikey-macros` (trunk-based: short feature branches into `main`).
+- **Every change gets a changelog entry** (2026-11-28, Mikey's ask), as well
+  as the commit message suggestion: `CHANGELOG.md` at this repo's root.
+  Newest first, one dated `##` section per batch: the version bump, what
+  changed and why (Mikey's words where this file quotes them), and whether it
+  was checked in game. Add to the newest section while its work is still
+  uncommitted; start a new one after Mikey commits. The outer repo
+  (`_forever_\CHANGELOG.md`) logs the other addons and WTF the same way.
 - **Mikey tests in game.** There's no WoW client in the sandbox. Say what to
   run (`/mma update`, `/mma sync`, `/mma list`) and what to look for.
 - **Where to edit:** `C:\Blizzard\Wow\World of Warcraft\_forever_\Interface\AddOns\mikey-macros`
@@ -613,3 +620,71 @@ macros on the site, 358 of them non-PvP.
   rogue (a followed collection's own Distract macro would still win; none
   has one). A Distract macro already made isn't deleted: delete it by hand
   (Mikey is). Use the spell itself on a bar. Not yet checked in game.
+- **Review fixes (0.2.48, 2026-11-28):**
+  - `~Focus` is now `/clearfocus` then `/focus [@mouseover,exists,nodead]
+    mouseover; [@target,exists,nodead] target`, mikey-follow 0.13.1's lines:
+    the old empty `[]` focused the soft target (a friendly NPC in front of
+    you) with nothing under the mouse and nothing targeted. Rewritten on every
+    account at the next login (managed).
+  - Collection macros made by auto mode when a spell is learned now get the
+    255-character check Refresh and Sync already had; a long one is reported
+    in chat and not made, instead of being cut short.
+  Not yet checked in game.
+- **Stun picks a target (0.2.49, Mikey's ask, 2026-11-28: "rogue stun macro
+  needs the target selection prologue - if mouseover target moueover, if not
+  next target"):** the Mikey rogue's Stun starts with `/target
+  [@mouseover,harm,nodead] mouseover` (a living enemy under the mouse becomes
+  your target) and `/targetenemy [noharm][dead]` (with no living enemy
+  targeted, the nearest one), then `/use [stealth] Cheap Shot; Kidney Shot`.
+  The `/targetenemy` only fires without a living enemy target, so a press
+  never cycles you off your mob; targeting doesn't break stealth. Rewritten
+  at the next refresh (body differs). Mikey's message was cut off after "and";
+  what came next isn't known yet. Not yet checked in game.
+
+- **HT2 waits for rank 2 (0.2.50, Mikey, 2026-11-30: a new druid got HT2 with
+  only rank 1, and it took Healing Touch's bar button, since the last macro
+  made for a spell wins in `SwapIntoBars`):** `learn` matched names only,
+  and every rank has the same name. `KnownSpells` and `ClassSpells` now also
+  list a ranked spell as `"<name>(Rank N)"` (from the spellbook's `subName`,
+  `AddRanked`), so an entry can `learn` a rank: HT2 has `learn = "Healing
+  Touch(Rank 2)"`. In `AutoCreate` a ranked name makes only a collection macro
+  that learns it, never a generated one; the rest are just marked known. A
+  macro learned from a ranked name doesn't swap onto bars (bar spells are
+  matched by plain name), so HT keeps the button and chat says to drag HT2.
+  MF1 and ES-R1 (rank 1) don't need it. A druid that knows rank 2 but has no
+  HT2 gets it at the next run. Not yet checked in game, including whether
+  Forever's `subName` reads "Rank 2"; if it doesn't, HT2 is never made
+  automatically.
+
+- **~Uhoh and ~Bandage moved here (0.2.51, Mikey, 2026-11-30: "Move, always
+  on, rename Uhoh to ~Uhoh"):** from mikey-common (0.21.0-0.39.1; the full
+  history is in its CLAUDE.md), after a review of every addon that writes
+  macros. `Consumables.lua`, next to `Toggle.lua`:
+  - **~Uhoh:** your best healthstone, every healing potion you carry best
+    first, and your best food (`[nocombat]`; the stone and potions get
+    `[combat]` then). Stones and potions from its tables, food read from
+    tooltips. The old General macro `Uhoh` is renamed `~Uhoh` in place the
+    first time it runs on each account (it should keep its bar spots; not
+    yet checked).
+  - **~Bandage:** the best bandage your First Aid can use, on mouseover, else
+    friendly target, else you.
+  - Always on, like the other `~` macros: mikey-common's switches are gone.
+    One frame and one 0.2 s timer run both (bags, combat end, level-up,
+    skill changes, and 3 s after login).
+  - `/mma uhoh` and `/mma bandage` rewrite them now and say what they hold.
+    The per-item food readout `/mco uhoh` had (from the 0.36.x hunt) is left
+    out; bring it back if food goes wrong again.
+  - **Shared write (Core):** `WriteGeneral(name, body, icon)` (also
+    `ns.WriteGeneral`) is the one write for managed General macros: made if
+    missing, rewritten in place only when the text differs, out of combat
+    only. `EnsureGeneral` uses it too (same messages as before). `SameText`
+    compares without carriage returns and trailing space; Refresh now
+    compares through it too (it compared exactly). ~Toggle keeps its own
+    write (a character macro, with its own messages); it already trimmed the
+    same way.
+  - The TOC gained a file: **full game restart**, not `/reload`.
+  - Documented in `docs/commands.html#mm-uhoh`, along with `#mm-toggle`
+    (missing from the docs until now). The same day the rest of the
+    commands page and the writing guide were brought up to the current
+    ~ macros (managed, ~RM retired) and the named-unit friendly pattern.
+  Not yet checked in game.

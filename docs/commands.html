@@ -33,6 +33,8 @@
             <li><a href="#mm-update"><code>/mma update</code></a></li>
             <li><a href="#mm-resync"><code>/mma resync</code></a></li>
             <li><a href="#mm-bar"><code>/mma bar</code></a></li>
+            <li><a href="#mm-toggle"><code>/mma toggle</code></a></li>
+            <li><a href="#mm-uhoh"><code>/mma uhoh</code> / <code>bandage</code></a></li>
             <li><a href="#mm-clear"><code>/mma clear</code></a></li>
             <li><a href="#mm-auto"><code>/mma auto on</code> / <code>off</code></a></li>
             <li><a href="#mm-use"><code>/mma use &lt;name&gt;</code></a></li>
@@ -81,6 +83,18 @@
 <tr>
 <td><code>/mma bar</code></td>
 <td>Put <code>~Attack</code>, <code>~Ranged</code> (classes that get it), <code>~Cancel</code> and <code>To the Face</code> (on the 0 key) on your bars, the way a brand-new character gets them. Taken buttons are left alone.</td>
+</tr>
+<tr>
+<td><code>/mma toggle</code></td>
+<td>Paladin, warrior and shaman: the one-hander, two-hander and shield <code>~Toggle</code> swaps between, and write it now.</td>
+</tr>
+<tr>
+<td><code>/mma uhoh</code></td>
+<td>Rewrite <code>~Uhoh</code> (best healthstone, healing potions, food out of combat) now and show what it holds. Normally automatic.</td>
+</tr>
+<tr>
+<td><code>/mma bandage</code></td>
+<td>Rewrite <code>~Bandage</code> (best bandage your First Aid can use) now and show your skill and the bandage picked. Normally automatic.</td>
 </tr>
 <tr>
 <td><code>/mma clear</code></td>
@@ -158,12 +172,35 @@ off your bars.</p>
 login (see <a href="#attack-macro">the ~Attack macro</a>): <code>~Attack</code> on bar 1
 button 9, <code>~Ranged</code> for warriors, rogues, priests, mages and warlocks, and
 <code>~Cancel</code> on bar 5 button 4, and <code>To the Face</code> on whatever button
-the <strong>0</strong> key is bound to. It makes <code>~Attack</code> and <code>~Ranged</code>
-first if the account lacks them. A button that already holds the macro is skipped, and a
+the <strong>0</strong> key is bound to. It brings the <a href="#general-macros">always-there
+general macros</a> up to date first, making any the account lacks. A button that already holds the macro is skipped, and a
 button holding something else is left alone with a chat message, so it's safe to run
 again. Out of combat, with nothing on the cursor. Use it when general macros were
 restored or reordered after a character's first login: bars point at a general macro
 by its place in the list, so those buttons can end up showing the wrong one.</p>
+<h3 id="mm-toggle"><code>/mma toggle</code></h3>
+<p>Paladins, warriors and shamans get the character macro <code>~Toggle</code>, which swaps
+between a two-hander and a one-hander with a shield. The addon remembers the last of
+each you wore and makes the macro once it knows all three, then rewrites it whenever
+one changes (after combat, if you're in it). It isn't put on a bar: drag it from the
+Character tab of <code>/macro</code>. <code>/mma toggle</code> says which three it remembers
+and writes the macro now. Edits in game don't last.</p>
+<h3 id="mm-uhoh"><code>/mma uhoh</code> and <code>/mma bandage</code></h3>
+<p>Two general macros follow what's in your bags, on every character, made if they're
+missing and rewritten out of combat when your bags, level or skills change (they
+keep their bar spots):</p>
+<ul>
+<li><strong><code>~Uhoh</code>:</strong> your best healthstone, then every healing potion you carry,
+best first, so one press uses a stone and a potion. With food in your bags, pressing
+it out of combat eats your best food instead (Well Fed food first). The button shows
+what it would use right now.</li>
+<li><strong><code>~Bandage</code>:</strong> the best bandage you carry that your First Aid can use,
+on the friendly unit under the mouse, else your friendly target, else you. Run out
+mid-fight and it does nothing until the fight ends.</li>
+</ul>
+<p>They're always on; edits in game don't last. <code>/mma uhoh</code> and
+<code>/mma bandage</code> rewrite them now and say what they hold. An older
+<code>Uhoh</code> macro from mikey-common is renamed <code>~Uhoh</code> once.</p>
 <h3 id="mm-clear"><code>/mma clear</code> and <code>/mma clear -a</code></h3>
 <p><code>/mma clear</code> deletes by name. A character macro is deleted when its name
 appears in any collection's list for the character's class (Default's, Mikey's,
@@ -184,7 +221,7 @@ macro is shaped by what the game says about the spell:</p>
 <tbody>
 <tr><td>harmful</td><td><code>/startattack</code> first</td></tr>
 <tr><td>harmful, ranged</td><td><code>/use [@mouseover,harm,nodead] [] Spell</code></td></tr>
-<tr><td>helpful, ranged</td><td><code>/use [@mouseover,help,nodead] [] Spell</code></td></tr>
+<tr><td>helpful, ranged</td><td><code>/use [@mouseover,help,nodead] [@target,help,nodead] [@player] Spell</code>: the friendly unit under the mouse, else your friendly target, else you. Every unit is named: an empty <code>[]</code> would take the friendly NPC you're facing on Forever</td></tr>
 <tr><td>toggle (stance, form, aura, auto-repeat, "until cancelled")</td><td><code>/use !Spell</code>, so a second press doesn't cancel it</td></tr>
 <tr><td>pet-only (Mend Pet, Health Funnel)</td><td>no targeting</td></tr>
 </tbody>
@@ -197,7 +234,9 @@ macro is shaped by what the game says about the spell:</p>
 <ul>
 <li><strong>Only new spells:</strong> a spell counts once, when its first rank (or the unranked
 spell) is learned; higher ranks don't make another macro. A spell is only ever handled
-once, even after a talent reset or deleting its macro.</li>
+once, even after a talent reset or deleting its macro. A collection macro can wait for
+a rank instead (<code>learn = "Healing Touch(Rank 2)"</code>): it's made when that rank is
+learned.</li>
 <li><strong>Where it starts:</strong> a brand-new (level 1) character gets macros for its
 starting spells. A character that's already leveled when the addon first sees it
 is left as it is (<code>/mma sync</code> catches it up), and so is everything a character
@@ -211,9 +250,15 @@ its place. Empty buttons are never filled. If a new macro didn't land on a bar,
 chat tells you to open <code>/macro</code> (Character tab) and drag it on. (Until 0.2.8 the
 window opened by itself, which could get a later macro edit there blocked.)</li>
 <li id="general-macros"><strong>Always there:</strong> at every login, on any character and with
-auto mode on or off, the general (account) macros <code>~Attack</code> and <code>~Ranged</code> are made if
-the account doesn't have them (<code>new general macro: ...</code>). An existing one is used as
-it is, whatever it says, so a deleted one comes back on the next login.</li>
+auto mode on or off, the general (account) macros <code>~Attack</code>, <code>~Ranged</code>,
+<code>~Focus</code> and <code>~Cancel</code> are made if the account doesn't have them
+(<code>new general macro: ...</code>) and rewritten if they say anything else
+(<code>updated general macro: ...</code>). They're rewritten in place, so they keep their bar
+spots, but hand edits don't last past the next login: a deleted one comes back, and an
+edited one goes back to the text below. <code>~Uhoh</code> and <code>~Bandage</code> are kept the
+same way as your bags change (see <a href="#mm-uhoh"><code>/mma uhoh</code></a>), and paladins,
+warriors and shamans get the character macro <code>~Toggle</code> (see
+<a href="#mm-toggle"><code>/mma toggle</code></a>).</li>
 <li id="attack-macro"><strong>The ~Attack macro:</strong> a brand-new (level 1) character also gets the
 general (account) macro <code>~Attack</code> on bar 1, button 9, and the game's Attack spell is
 taken off the rest of bar 1:
@@ -228,27 +273,40 @@ button). A brand-new priest, mage or warlock gets it on bar 1, button 2, if that
 empty; if not, chat says so and you drag it on by hand:
 <pre><code>#showtooltip 18
 /target [@mouseover,harm,nodead]
-/cleartarget [dead][help]
-/targetenemy [noexists]
-/use [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow; [equipped:Wands] !Shoot</code></pre>
-An enemy under the mouse becomes your target first. With none, a dead or friendly
-target is dropped and the nearest enemy picked, so one press shoots again after a kill.
-Then your target gets whatever the
-ranged slot (18) holds (a wand fires <code>Shoot</code>), and the button shows that weapon.</li>
-<li id="cancel-macro"><strong>The ~Cancel macro:</strong> a brand-new character of any class also gets
-the general macro <code>~Cancel</code> on bar 5, button 4, if the account has one (the addon
-never makes it) and that button is empty; if it's taken, chat says so.</li>
-<li id="rm-macro"><strong>The ~RM macro</strong> (0.2.3): every character's account gets the general
-macro <code>~RM</code>, made at login if it's missing (it isn't put on a bar). It marks a group
-of three with the game's own target markers:
-<pre><code>/tm [@player] 6
-/tm [@party1,exists] 5
-/tm [@party2,exists] 4</code></pre>
-You get the blue square, the others the moon and the green triangle, in the party's
-order on that window. <code>/tm</code> toggles, so a second press takes the marks off.</li>
+/targetenemy [noharm][dead]
+/use [equipped:Thrown] Throw; [equipped:Bows] Shoot Bow; [equipped:Guns] Shoot Gun; [equipped:Crossbows] Shoot Crossbow; [equipped:Wands] !Shoot
+/startattack [noequipped:Wands]</code></pre>
+An enemy under the mouse becomes your target first. With no living enemy targeted, the
+nearest one is picked, so one press shoots again after a kill. Then your target gets
+whatever the ranged slot (18) holds (a wand fires <code>Shoot</code>, which repeats; the
+others fire once per press), and the button shows that weapon. Without a wand it also
+starts melee, for when the mob reaches you.</li>
+<li id="cancel-macro"><strong>The ~Cancel macro:</strong> one button that stops what you're doing
+and drops the buffs that get in the way:
+<pre><code>/dismount
+/stopattack
+/petfollow
+/cancelform [nostealth]
+/cancelaura Prowl
+/cancelaura Stealth
+/cancelaura Aspect of the Cheetah
+/cancelaura Aspect of the Pack
+/cancelaura Divine Shield
+/cancelaura Divine Protection</code></pre>
+Off the mount, out of melee, the pet called back, then out of stealth, or out of your
+form when you're not stealthed (so a prowling cat stays a cat: press it again to leave
+the form). A brand-new character of any class gets it on bar 5, button 4, if that
+button is empty; if it's taken, chat says so.</li>
+<li id="rm-macro"><strong>The ~RM macro</strong> (0.2.3 to 0.2.33) is no longer made: mikey-follow's
+leader button marks the group on a right-click instead. A <code>~RM</code> already on an account
+isn't deleted; remove it in <code>/macro</code> if you don't use it.</li>
 <li id="focus-macro"><strong>The ~Focus macro</strong> (0.2.7): made at login if it's missing, like
-<code>~RM</code>. The unit under the mouse becomes your focus, else your target:
-<pre><code>/focus [@mouseover,exists] []</code></pre>
+the others. The living unit under the mouse becomes your focus, else your living target;
+with neither, the focus is cleared:
+<pre><code>/clearfocus
+/focus [@mouseover,exists,nodead] mouseover; [@target,exists,nodead] target</code></pre>
+(Until 0.2.48 it ended in an empty <code>[]</code>, which with nothing under the mouse and nothing
+targeted focused the friendly NPC you were facing.)
 For mikey-follow's Partner mode, where a character outside your group follows, assists and
 heals its focus. The game forgets your focus at every reload and logout, so press it once a
 session.</li>
@@ -257,7 +315,9 @@ session.</li>
 <li><strong>Names:</strong> the spell's name, or its initials when longer than 16 characters
 (Blessing of Might becomes <code>BoM</code>); a number is added if the name is taken.</li>
 <li><strong>Generated macros are yours:</strong> the addon never rewrites them, and <code>/mma clear</code>
-doesn't delete them (<code>/mma clear -a</code> does), so tweak them freely.</li>
+doesn't delete them (<code>/mma clear -a</code> does), so tweak them freely. One exception: a
+helpful macro still exactly as an older version wrote it (with an empty <code>[]</code>) is
+upgraded to the current shape; one you've edited is left alone.</li>
 </ul>
 <p><code>/mma auto</code> alone shows whether it's on. Turning it off keeps the macros it made.</p>
 <h3 id="mm-use"><code>/mma use &lt;name&gt;</code></h3>

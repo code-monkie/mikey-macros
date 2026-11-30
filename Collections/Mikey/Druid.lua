@@ -33,8 +33,9 @@ ns.Collection("Mikey").DRUID = {
         /use [@mouseover,help,nodead] [@target,help,nodead] [@player] Healing Touch
     ]] },
 
-    -- Rank 2: a cheap heal.
-    { name = "HT2", spells = { "Healing Touch" }, body = [[
+    -- Rank 2: a cheap heal. Made once rank 2 is learned (0.2.50, Mikey, 2026-11-30: a
+    -- level 1 druid got it with only rank 1, and it took Healing Touch's bar button).
+    { name = "HT2", spells = { "Healing Touch" }, learn = "Healing Touch(Rank 2)", body = [[
         #showtooltip
         /use [@mouseover,help,nodead] [@target,help,nodead] [@player] Healing Touch(Rank 2)
     ]] },

@@ -55,8 +55,14 @@ ns.Collection("Mikey").ROGUE = {
     -- Later levels. From stealth: Cheap Shot; out of it, Kidney Shot. Made at Cheap Shot.
     -- 0.2.46 (Mikey, 2026-11-27: "please remove pickpocket from the stun macro"): it opened with Pick Pocket from
     -- stealth (2026-11-02); gone, so it's just the two stuns.
+    -- 0.2.49 (Mikey, 2026-11-28: "rogue stun macro needs the target selection prologue - if mouseover target
+    -- moueover, if not next target"): a living enemy under the mouse becomes the target; with none, the nearest
+    -- enemy, but only when you have no living enemy targeted, so a press never cycles off the mob you're on.
+    -- Targeting doesn't break stealth.
     { name = "Stun", learn = "Cheap Shot", spells = { "Cheap Shot", "Kidney Shot" }, body = [[
         #showtooltip
+        /target [@mouseover,harm,nodead] mouseover
+        /targetenemy [noharm][dead]
         /use [stealth] Cheap Shot; Kidney Shot
     ]] },
 }

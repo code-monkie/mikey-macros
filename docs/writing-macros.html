@@ -131,12 +131,15 @@ only when the text depends on more than which spells are known.</p>
     equipment slots). <code>/castsequence</code> is the exception; it has no <code>/use</code> form.</li>
 <li>No spell ranks, except a deliberate low-rank copy (<code>Spell(Rank 1)</code>).</li>
 <li>Mouseover with fallback for things you aim: <code>[@mouseover,harm,nodead] []</code>
-    for harmful spells, <code>[@mouseover,help,nodead] []</code> for friendly ones, and
-    <code>[@player]</code> as the fallback for self-buffs and cures.</li>
+    for harmful spells, and <code>[@mouseover,help,nodead] [@target,help,nodead] [@player]</code>
+    for friendly ones. Name every unit in a friendly macro: on Forever an empty <code>[]</code>
+    (or any clause without <code>@unit</code>) takes the friendly NPC you're facing.</li>
 <li>No mouseover on melee abilities you spam; they act on your target.</li>
 <li><code>/startattack</code> on damage, <code>/startattack [nostealth]</code> on stealth openers,
     <code>/stopattack</code> and/or <code>/stopcasting</code> around crowd control.</li>
-<li><code>!</code> on toggles (<code>!Stealth</code>, <code>!Ghost Wolf</code>) so a second press doesn't cancel.</li>
+<li><code>!</code> on toggles (<code>!Stealth</code>) so a second press doesn't cancel. Not on a spell
+    a talent can swap for another: Forever's Improved Ghost Wolf does, and
+    <code>/use !Ghost Wolf</code> then does nothing (use <code>[noform]</code> instead).</li>
 <li>Modifiers mean the same thing across a class: Shift = fire, Ctrl = frost,
     Alt = a fourth option (shaman shocks, imbues and totems; hunter traps).</li>
 <li>Druid: only Bear is reliably <code>[form:1]</code>; other form numbers depend on the

@@ -51,6 +51,14 @@ local function Print(...)
     print("|cff33ff99mikey-macros|r:", ...)
 end
 
+-- 0.2.51 (the 2026-11-30 macro review): the macro text as the game hands it back may differ from what was written
+-- in carriage returns or trailing space. Every managed write compares through this, so such a difference can't
+-- rewrite a macro on every pass. (EnsureGeneral and ~Toggle trimmed like this already; Refresh compared exactly.)
+local function SameText(a, b)
+    if type(a) ~= "string" or type(b) ~= "string" then return false end
+    return (a:gsub("\r", ""):gsub("%s+$", "")) == (b:gsub("\r", ""):gsub("%s+$", ""))
+end
+
 -- 0.2.28 (Mikey, 2026-11-13: "no free character slots" with 12 empty): the Retail API keeps the limits in
 -- Constants.MacroConsts (Blizzard_MacroUI reads them there; wow-ui-source), not the old globals, so on Forever
 -- this fell back to Classic's 18. The constants first now, then the globals, then the old guess.
@@ -81,6 +89,15 @@ end
 -- Names (lowercased) of every spell in the player's spellbook that is actually
 -- learned: no future spells, no off-spec spells. Both the name shown and the
 -- real one count.
+-- 0.2.50 (Mikey, 2026-11-30: a new druid got HT2, rank 2 Healing Touch, with only rank 1, and HT2 took Healing
+-- Touch's bar button): a spell with a rank in the book also counts under "name(rank n)", as macros write it, so
+-- a collection macro can `learn` a rank. Those ranked names never make generated macros (AutoCreate).
+local function AddRanked(known, name, sub, value)
+    if type(sub) == "string" and sub:lower():match("^rank %d+$") then
+        local ranked = name .. "(" .. sub .. ")"
+        known[ranked:lower()] = value and ranked or true
+    end
+end
 -- 0.2.39 (performance, Mikey's ask, 2026-11-20): during one automatic run (Schedule) each spellbook read is made
 -- once and shared (Refresh and AutoCreate both asked for it). Outside a run every call reads afresh.
 local runCache                                      -- a table while a run is going, else nil
@@ -99,6 +116,7 @@ local function KnownSpells()
                         and item.itemType == Enum.SpellBookItemType.Spell then
                         known[item.name:lower()] = true
                         known[RealName(item.spellID, item.name):lower()] = true
+                        AddRanked(known, item.name, item.subName)
                     end
                 end
             end
@@ -108,10 +126,11 @@ local function KnownSpells()
             local _, _, offset, count = GetSpellTabInfo(tab)
             for i = offset + 1, offset + count do
                 local kind = GetSpellBookItemInfo(i, BOOKTYPE_SPELL)
-                local name, _, id = GetSpellBookItemName(i, BOOKTYPE_SPELL)
+                local name, sub, id = GetSpellBookItemName(i, BOOKTYPE_SPELL)
                 if kind == "SPELL" and name then
                     known[name:lower()] = true
                     known[RealName(id, name):lower()] = true
+                    AddRanked(known, name, sub)
                 end
             end
         end
@@ -483,7 +502,7 @@ local function Refresh(force)
             else
                 local name, icon, current = GetMacroInfo(index)
                 -- a macro still on the question mark gets its entry's icon
-                if force or current ~= body or (def.icon and icon == ICON) then
+                if force or not SameText(current, body) or (def.icon and icon == ICON) then
                     EditMacro(index, name, IconFor(def), body)   -- 0.2.42: its own name (a General one keeps its tag)
                     updated[#updated + 1] = name
                 end
@@ -531,6 +550,7 @@ local function ClassSpells()
                         and item.itemType == Enum.SpellBookItemType.Spell then
                         local name = RealName(item.spellID, item.name)
                         spells[name:lower()] = name
+                        AddRanked(spells, name, item.subName, true)   -- 0.2.50
                     end
                 end
             end
@@ -540,10 +560,11 @@ local function ClassSpells()
             local _, _, offset, count = GetSpellTabInfo(tab)
             for i = offset + 1, offset + count do
                 local kind = GetSpellBookItemInfo(i, BOOKTYPE_SPELL)
-                local name, _, id = GetSpellBookItemName(i, BOOKTYPE_SPELL)
+                local name, sub, id = GetSpellBookItemName(i, BOOKTYPE_SPELL)
                 if kind == "SPELL" and name and not IsPassiveSpell(i, BOOKTYPE_SPELL) then
                     name = RealName(id, name)
                     spells[name:lower()] = name
+                    AddRanked(spells, name, sub, true)   -- 0.2.50
                 end
             end
         end
@@ -665,7 +686,10 @@ local RANGED_CLASSES = { WARRIOR = "throw", ROGUE = "throw", PRIEST = 2, MAGE = 
 -- For mikey-follow's Partner mode: a heal bot follows, assists and heals its focus. The focus is lost at every
 -- reload and logout, so this is pressed once a session. /focus is the game's own command.
 local FOCUS_MACRO = "~Focus"
-local FOCUS_BODY = "/focus [@mouseover,exists] []"
+-- 0.2.48 (the 2026-11-28 review): the empty [] took the soft target (a friendly NPC in front of you) with no mouseover
+-- and no target, as mikey-follow 0.13.1 found in game. Now mikey-follow's own lines: clear, then focus only a living
+-- mouseover, else a living target; nothing under the mouse and nothing targeted leaves no focus.
+local FOCUS_BODY = "/clearfocus\n/focus [@mouseover,exists,nodead] mouseover; [@target,exists,nodead] target"
 local FOCUS_ICON = 132212  -- ability_hunter_snipershot (Wowhead Forever's icon list, 2026-11-05)
 -- The cancel macro (0.2.34, Mikey's ask, 2026-11-18): it was the account's own until now (PlaceCancel only put it
 -- on bar 5). Off the mount, out of melee, the pet called back, then out of stealth, or out of the form when not
@@ -712,6 +736,26 @@ local function GeneralMacroIndex(name)
     end
     return 0
 end
+
+-- 0.2.51 (the 2026-11-30 macro review): the one write for a managed General macro (~Attack, ~Ranged, ~Focus,
+-- ~Cancel, and Consumables.lua's ~Uhoh and ~Bandage). Made if missing; otherwise rewritten in place, so its bar
+-- spots stay, and only when the text (or the given icon) differs. No icon: a new one gets the question mark (which
+-- #showtooltip replaces) and an existing one keeps its own. Out of combat only (the game blocks macro edits).
+-- Returns "made", "rewritten", "unchanged", "full" (no free General slot) or "combat".
+local function WriteGeneral(name, body, icon)
+    if InCombatLockdown() then return "combat" end
+    local index = GeneralMacroIndex(name)
+    if index == 0 then
+        if GetNumMacros() >= AccountMax() then return "full" end
+        CreateMacro(name, icon or ICON, body, false)
+        return "made"
+    end
+    local _, current, have = GetMacroInfo(index)
+    if SameText(have, body) and not (icon and current ~= icon) then return "unchanged" end
+    EditMacro(index, name, icon or current, body)
+    return "rewritten"
+end
+ns.WriteGeneral, ns.GeneralMacroIndex = WriteGeneral, GeneralMacroIndex
 
 -- The action slot behind bar 1's button `n` as the bar shows it now. A warrior
 -- (always in a stance), a druid in a form or a rogue in stealth sees a bonus
@@ -880,23 +924,11 @@ local GUARANTEED = { { ATTACK_MACRO, ATTACK_BODY }, { RANGED_MACRO, RANGED_BODY 
     { "~Cancel", CANCEL_BODY, CANCEL_ICON } }
 local function EnsureGeneral()
     for _, m in ipairs(GUARANTEED) do
-        local name, body, icon = m[1], m[2], m[3]
-        local index = GeneralMacroIndex(name)
-        if index == 0 then
-            if GetNumMacros() < AccountMax() then
-                CreateMacro(name, icon or ICON, body, false)
-                Print("new general macro: " .. name)
-            else
-                Print("|cffff6060no free general slots|r for the " .. name .. " macro")
-            end
-        else
-            local _, current, have = GetMacroInfo(index)
-            have = have and have:gsub("\r", ""):gsub("%s+$", "")
-            if have ~= body or (icon and current ~= icon) then
-                EditMacro(index, name, icon or current, body)
-                Print("updated general macro: " .. name)
-            end
-        end
+        local name = m[1]
+        local result = WriteGeneral(name, m[2], m[3])   -- 0.2.51: the shared write
+        if result == "made" then Print("new general macro: " .. name)
+        elseif result == "rewritten" then Print("updated general macro: " .. name)
+        elseif result == "full" then Print("|cffff6060no free general slots|r for the " .. name .. " macro") end
     end
 end
 
@@ -956,12 +988,14 @@ local function AutoCreate()
     local _, class = UnitClass("player")
     local excluded = Excluded(class)
     local have, count = CharacterMacros()
-    local created, full, skipped = {}, {}, {}
+    local created, full, skipped, longs = {}, {}, {}, {}
     local made = {} -- { name = macro, spell = the spell just learned }, for SwapIntoBars
     local spellsInOrder = {}
     for low, name in pairs(current) do
         if not known[low] then
-            if excluded[low] and not defs[low] then -- a macro you follow still wins
+            if low:find("(rank ", 1, true) and not defs[low] then
+                known[low] = true -- 0.2.50: a ranked name only makes a collection macro that learns it
+            elseif excluded[low] and not defs[low] then -- a macro you follow still wins
                 known[low] = true -- reported once, never made
                 skipped[#skipped + 1] = name
             else
@@ -981,8 +1015,16 @@ local function AutoCreate()
                 else
                     ctx = ctx or Context(KnownSpells())
                     local body = Clean(def, ctx)
-                    local as, inChar = Make(def.name, IconFor(def), body, count)   -- 0.2.42: General when full
-                    if not as then
+                    -- 0.2.48 (the 2026-11-28 review): the 255-character check Refresh and Sync already make
+                    local as, inChar
+                    if #body > MAX_BODY then
+                        longs[#longs + 1] = def.name
+                    else
+                        as, inChar = Make(def.name, IconFor(def), body, count)   -- 0.2.42: General when full
+                    end
+                    if #body > MAX_BODY then
+                        -- reported below; not made
+                    elseif not as then
                         full[#full + 1] = spell
                     else
                         have[as] = true
@@ -1037,6 +1079,9 @@ local function AutoCreate()
     end
     if #created > 0 then Print("new spell macro: " .. table.concat(created, ", ")) end
     if #skipped > 0 then Print("no macro (excluded): " .. table.concat(skipped, ", ")) end
+    if #longs > 0 then   -- 0.2.48
+        Print("|cffff6060over 255 characters|r, not made: " .. table.concat(longs, ", "))
+    end
     if #full > 0 then
         Print("|cffff6060no free macro slots|r (" .. SlotsUsed() .. ") for new spell macros: " .. table.concat(full, ", "))
     end
@@ -1596,6 +1641,10 @@ SlashCmdList.MIKEYMACROS = function(msg)
         PlaceBar()
     elseif cmd == "toggle" then
         if ns.ToggleCommand then ns.ToggleCommand() end
+    elseif cmd == "uhoh" then
+        if ns.UhohCommand then ns.UhohCommand() end         -- 0.2.51: was mikey-common's /mco uhoh
+    elseif cmd == "bandage" then
+        if ns.BandageCommand then ns.BandageCommand() end   -- 0.2.51: was mikey-common's /mco bandage
     elseif cmd == "check" then
         Check()   -- 0.2.39
     else
@@ -1610,6 +1659,8 @@ SlashCmdList.MIKEYMACROS = function(msg)
         Print("/mma resync - create anything missing and rewrite the rest (macros stay on your bars)")
         Print("/mma bar - put ~Attack, ~Ranged and ~Cancel on your bars, as a new character gets them")
         Print("/mma toggle - paladin, warrior, shaman: the weapons ~Toggle swaps between, and write it now")
+        Print("/mma uhoh - rewrite ~Uhoh (best healthstone, potions, food) now and show what it holds")
+        Print("/mma bandage - rewrite ~Bandage now and show your First Aid and the bandage picked")
         Print("/mma collections - whose macro sets are installed")
         Print("/mma use <name> - follow someone's collection on this character (/mma use none to stop)")
         Print("/mma auto on or off - make a macro for each new class spell you learn (this character)")
