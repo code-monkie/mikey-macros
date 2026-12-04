@@ -2,7 +2,7 @@
 -- out of the live macro until you know them. Names must be unique and at most
 -- 16 characters; bodies at most 255.
 -- Bear is always [form:1] (the first form learned). Other form numbers depend
--- on the order you learn forms, so they're avoided: Aquatic uses [swimming].
+-- on the order you learn forms, so they're filled in by c.form (Travel, 0.2.53).
 -- Bear abilities shift you into Bear Form first if you aren't in it.
 -- One spell per macro, no modifier branches: Shift and Ctrl are their own
 -- bars (Shift+1-7, Ctrl+1-7).
@@ -84,8 +84,31 @@ ns.Collection("Mikey").DRUID = {
 
     -- Travel -------------------------------------------------------------------
     -- Aquatic Form in water; Cat Form on land (from 20). 0.2.33 (Mikey's ask, 2026-11-17): named Travel, was Forms.
-    { name = "Travel", spells = { "Aquatic Form", "Cat Form" }, body = [[
-        #showtooltip
-        /use [swimming] !Aquatic Form; !Cat Form
-    ]] },
+    -- 0.2.52 (Mikey, 2026-12-02: learning Travel Form made a macro of its own instead of joining this one): Travel
+    -- Form outdoors (from 30), Cat Form indoors, where Travel Form can't be used. Listing it covers the spell, so
+    -- auto mode makes no "Travel Form" macro.
+    -- 0.2.53 (Mikey, 2026-12-03: "it's recasting travel form even if I'm in that form. might need to change it to use
+    -- the form guards"): "!" didn't stop the recast on Forever, so each form gets [noform:N] (its number filled in by
+    -- c.form, as Prowl's) and an empty clause after it: already in that form there, the press does nothing instead
+    -- of falling through to the next form. Only the forms you know are written, so before Travel Form outdoors still
+    -- gives Cat Form. A form known but not yet on the stance bar falls back to the "!" clause.
+    { name = "Travel", spells = { "Aquatic Form", "Travel Form", "Cat Form" }, body = function(c)
+        local parts = {}
+        for _, f in ipairs({ { "swimming", "Aquatic Form" }, { "outdoors", "Travel Form" }, { nil, "Cat Form" } }) do
+            local cond, spell = f[1], f[2]
+            if c.knows(spell) then
+                local n = c.form(spell)
+                if n and cond then
+                    parts[#parts + 1] = ("[%s,noform:%d] %s; [%s]"):format(cond, n, spell, cond)
+                elseif n then
+                    parts[#parts + 1] = ("[noform:%d] %s"):format(n, spell)
+                elseif cond then
+                    parts[#parts + 1] = ("[%s] !%s"):format(cond, spell)
+                else
+                    parts[#parts + 1] = "!" .. spell
+                end
+            end
+        end
+        return "#showtooltip\n/use " .. table.concat(parts, "; ")
+    end },
 }

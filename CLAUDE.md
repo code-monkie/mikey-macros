@@ -471,9 +471,8 @@ more. Part of Mikey's KISS addon set for WoW Forever (live launch 4 Nov 2026).
 - `/use` rather than `/cast` in most of his files.
 - Totems, weapon imbues, poisons and warlock stones/demons live in mikey-ring,
   so they're excluded from macros.
-- `Collections/Mikey/Druid.lua`'s header still says form numbers other than
-  Bear are avoided; that predates `c.form`. Leave it unless Mikey wants it
-  revisited.
+- `Collections/Mikey/Druid.lua`'s header said form numbers other than Bear
+  are avoided; since 0.2.53 Travel fills them in with `c.form`.
 
 ## ClassicWowForever collection
 
@@ -687,4 +686,28 @@ macros on the site, 358 of them non-PvP.
     (missing from the docs until now). The same day the rest of the
     commands page and the writing guide were brought up to the current
     ~ macros (managed, ~RM retired) and the named-unit friendly pattern.
-  Not yet checked in game.
+  **Checked in game (Mikey, 2026-11-30):** "my nominal testing looks good for
+  macros": Uhoh renamed to ~Uhoh and its text looks right. Still to watch
+  in play: rewrites as bags change, food, ~Bandage.
+
+- **Travel Form in Travel (0.2.52, Mikey, 2026-12-02: learning Travel Form
+  made its own macro instead of joining Travel):** the Mikey druid's Travel
+  is `/use [swimming] !Aquatic Form; [outdoors] !Travel Form; !Cat Form`,
+  with Travel Form in `spells`, so it's covered and auto mode makes no
+  macro for it. Indoors (no Travel Form) it's Cat Form. A `Travel Form`
+  macro already made stays until deleted by hand. **Checked in game (Mikey,
+  2026-12-02): "fixed".**
+- **Travel with form guards (0.2.53, Mikey, 2026-12-03: "it's recasting
+  travel form even if I'm in that form"):** `!` didn't stop the recast on
+  Forever, so Travel is a `c.form` built body: `[swimming,noform:A] Aquatic
+  Form; [swimming]; [outdoors,noform:T] Travel Form; [outdoors]; [noform:C]
+  Cat Form`. The empty clauses stop a press in the form you'd get from
+  falling through to the next one. Only known forms are written; a known
+  form not yet on the stance bar gets its old `!` clause. `trimtest.py`
+  skips function bodies, so this was checked by eye. Not yet checked in
+  game.
+- **Eagle Eye excluded for Mikey's hunters (0.2.54, Mikey's ask,
+  2026-12-03):** mikey-halo 0.29.0's hunter Utility ring casts `!Eagle Eye`,
+  so the Mikey collection's exclude list drops Default's Eagle Eye macro for
+  his characters. Default keeps it for everyone else. An Eagle Eye macro
+  already made isn't deleted: delete it by hand. Not yet checked in game.

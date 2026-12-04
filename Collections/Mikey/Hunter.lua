@@ -91,4 +91,7 @@ ns.Exclude("HUNTER", {
     "Aspect of the Pack",
     "Aspect of the Wild",
     "Aspect of the Beast",
+    -- 0.2.54 (Mikey's ask, 2026-12-03): cast from mikey-halo's Utility ring (0.29.0, "!Eagle Eye"), so Default's
+    -- Eagle Eye macro isn't made for Mikey's hunters
+    "Eagle Eye",
 }, "Mikey")

@@ -8,6 +8,39 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2026-12-02: 0.2.52 -> 0.2.54, Travel Form joins the druid's Travel macro, with form guards; Eagle Eye on the halo
+
+On disk, not yet committed, on top of the 0.2.51 commit.
+
+- **0.2.54** (Mikey's ask, 2026-12-03). Eagle Eye is on the Mikey
+  collection's hunter exclude list, since mikey-halo 0.29.0's Utility ring
+  casts `!Eagle Eye`. Default's Eagle Eye macro stays for everyone else. An
+  existing Eagle Eye macro isn't deleted: delete it by hand. Not yet checked
+  in game.
+
+- **0.2.53** (Mikey, 2026-12-03: "it's recasting travel form even if I'm in
+  that form. might need to change it to use the form guards"). `!` didn't
+  stop the recast on Forever. Travel is now a built body (`c.form`, as
+  Default's Prowl): each form gets `[noform:N]` and an empty clause after
+  it, so a press in the form you'd get does nothing instead of falling
+  through. With all three: `/use [swimming,noform:A] Aquatic Form;
+  [swimming]; [outdoors,noform:T] Travel Form; [outdoors]; [noform:C] Cat
+  Form`, the numbers from the stance bar. Only known forms are written
+  (before Travel Form, outdoors still gives Cat Form); a known form not on
+  the stance bar yet falls back to its `!` clause. Rewritten at the next
+  refresh (body differs). Not yet checked in game.
+
+- **0.2.52** (Mikey: "I expected travel form to be added to my mikey macro
+  collection travel macro but it instead generated a new macro"). The Mikey
+  druid's `Travel` didn't list Travel Form, so auto mode made it a macro of
+  its own. Now `/use [swimming] !Aquatic Form; [outdoors] !Travel Form;
+  !Cat Form`: Travel Form outdoors, Cat Form indoors. Listing it covers the
+  spell, so no generated macro. Rewritten at the next refresh (body differs);
+  the generated `Travel Form` macro already made isn't deleted: delete it by
+  hand. Checked with `tools/trimtest.py` at each stage. File:
+  `Collections/Mikey/Druid.lua`. Checked in game (Mikey, 2026-12-02):
+  "fixed".
+
 ## 2026-11-28: 0.2.47 -> 0.2.51, review fixes, Stun targeting, HT2 waits for rank 2, ~Uhoh and ~Bandage
 
 On disk, not yet committed, on top of `8eafc92` (0.2.47: Stun without Pick
@@ -26,6 +59,8 @@ review; 0.2.49 is Mikey's ask the same day; 0.2.50 and 0.2.51 are from
   at login as well; macro text is now compared ignoring carriage returns and
   trailing space everywhere, Refresh included. A new file in the TOC: full
   game restart. Files: `Consumables.lua`, `Core.lua`, `mikey-macros.toc`.
+  Checked in game (Mikey, 2026-11-30): Uhoh became ~Uhoh and looks right;
+  Mikey is watching it through play.
   The docs' commands page (`docs/commands.html`) now lists `/mma toggle`,
   `/mma uhoh` and `/mma bandage`, with a section each (toggle was missing
   since 0.2.37).
