@@ -8,6 +8,37 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2026-12-04: 0.2.55 -> 0.2.57, ~Uhoh and ~Bandage keep the question mark icon; ~Bandage changes are logged; no Enrage macro
+
+On disk, not yet committed, on top of the 0.2.54 commit.
+
+- **0.2.57** (Mikey's ask, 2026-12-11: "add enrage to the default druid
+  skip list ... which should carry over to mikey druid list"). Enrage is on
+  the Default druid exclude list, so auto mode makes no Enrage macro for any
+  druid; Default's excludes apply under every collection, Mikey's included.
+  An Enrage macro already made isn't deleted: delete it by hand. File:
+  `Collections/Default/Druid.lua`. `/reload` is enough. Not yet checked in
+  game.
+
+- **0.2.56** (Mikey's ask, 2026-12-11: "log when the bandage macro
+  updates"). Whenever ~Bandage's text changes, chat says which bandage it
+  now uses and which it used before ("~Bandage now uses Heavy Silk Bandage
+  (was Silk Bandage).", or "no bandage" when you have none you can use). It
+  compares against the macro as it was just before the write, so the
+  once-a-session icon write from 0.2.55 says nothing. File:
+  `Consumables.lua`. `/reload` is enough. Not yet checked in game.
+
+- **0.2.55** (Mikey's screenshot, 2026-12-04: "this macro points to the
+  proper silk bandage but the icon is wrong"). ~Bandage held Silk Bandage
+  but wore another bandage's icon. `GetMacroInfo` hands back the icon
+  `#showtooltip` is showing, not the one saved, and `WriteGeneral` wrote
+  that back when the text changed, so the old bandage's picture became the
+  macro's own icon; the game only swaps the icon of a question-mark macro.
+  ~Uhoh and ~Bandage are now always written with the question mark: once
+  each session (which fixes a frozen icon at the next login or `/reload`),
+  then only when the text changes. Files: `Core.lua`, `Consumables.lua`,
+  `mikey-macros.toc`. Not yet checked in game.
+
 ## 2026-12-02: 0.2.52 -> 0.2.54, Travel Form joins the druid's Travel macro, with form guards; Eagle Eye on the halo
 
 On disk, not yet committed, on top of the 0.2.51 commit.

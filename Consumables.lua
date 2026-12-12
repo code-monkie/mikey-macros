@@ -272,7 +272,7 @@ end
 local saidFull = {}
 -- WriteGeneral's result; "made" and a full General tab (once a session) are said in chat
 local function Write(name, body, loud)
-    local result = ns.WriteGeneral(name, body)
+    local result = ns.WriteGeneral(name, body, ns.ICON)   -- 0.2.55: always the question mark, so #showtooltip shows
     if result == "made" then
         ns.Print(name .. " made (General tab in /macro; drag it to a bar).")
     elseif result == "full" and (loud or not saidFull[name]) then
@@ -287,8 +287,26 @@ local function UhohWrite(loud)
     return Write(UHOH_NAME, UhohBody(), loud)
 end
 
+-- 0.2.56 (Mikey's ask, 2026-12-11: "log when the bandage macro updates"): a chat line whenever ~Bandage's text
+-- changes, naming the bandage it now holds and the one before. Compared with the macro as it was just before the
+-- write, so the once-a-session icon write (0.2.55, the same text) says nothing.
+local function BandageOf(body)
+    local id = type(body) == "string" and tonumber(body:match("item:(%d+)"))
+    if not id then return "no bandage" end
+    local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+    return type(name) == "string" and name or ("item " .. id)
+end
+local function Bare(text) return (type(text) == "string" and text or ""):gsub("\r", ""):gsub("%s+$", "") end
+
 local function BandageWrite(loud)
-    return Write(BANDAGE_NAME, BandageBody(), loud)
+    local index = ns.GeneralMacroIndex(BANDAGE_NAME)
+    local before = index > 0 and GetMacroBody(index) or nil
+    local body = BandageBody()
+    local result = Write(BANDAGE_NAME, body, loud)
+    if result == "rewritten" and Bare(before) ~= Bare(body) then
+        ns.Print(("%s now uses %s (was %s)."):format(BANDAGE_NAME, BandageOf(body), BandageOf(before)))
+    end
+    return result
 end
 
 local SAY = {

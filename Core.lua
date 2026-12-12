@@ -742,20 +742,32 @@ end
 -- spots stay, and only when the text (or the given icon) differs. No icon: a new one gets the question mark (which
 -- #showtooltip replaces) and an existing one keeps its own. Out of combat only (the game blocks macro edits).
 -- Returns "made", "rewritten", "unchanged", "full" (no free General slot) or "combat".
+-- 0.2.55 (Mikey's screenshot, 2026-12-04: ~Bandage held Silk Bandage but wore another bandage's icon): GetMacroInfo
+-- hands back the icon #showtooltip is showing, not the one saved, so "keep its own" wrote the old bandage's picture
+-- in as the macro's icon, and the game only swaps the icon of a question-mark macro. Given the question mark (ICON),
+-- the icon can't be compared, so it's written once a session (that first write fixes an old frozen icon) and then
+-- only when the text changes.
+local pinned = {}
 local function WriteGeneral(name, body, icon)
     if InCombatLockdown() then return "combat" end
     local index = GeneralMacroIndex(name)
     if index == 0 then
         if GetNumMacros() >= AccountMax() then return "full" end
         CreateMacro(name, icon or ICON, body, false)
+        pinned[name] = true
         return "made"
     end
     local _, current, have = GetMacroInfo(index)
-    if SameText(have, body) and not (icon and current ~= icon) then return "unchanged" end
+    if icon == ICON then
+        if SameText(have, body) and pinned[name] then return "unchanged" end
+        pinned[name] = true
+    elseif SameText(have, body) and not (icon and current ~= icon) then
+        return "unchanged"
+    end
     EditMacro(index, name, icon or current, body)
     return "rewritten"
 end
-ns.WriteGeneral, ns.GeneralMacroIndex = WriteGeneral, GeneralMacroIndex
+ns.WriteGeneral, ns.GeneralMacroIndex, ns.ICON = WriteGeneral, GeneralMacroIndex, ICON
 
 -- The action slot behind bar 1's button `n` as the bar shows it now. A warrior
 -- (always in a stance), a druid in a form or a rogue in stealth sees a bonus

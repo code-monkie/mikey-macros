@@ -36,4 +36,5 @@ ns.Collection("Default").DRUID = {
 ns.Exclude("DRUID", {
     "Teleport: Moonglade",
     "Track Humanoids",
+    "Enrage", -- 0.2.57 (Mikey's ask, 2026-12-11)
 })

@@ -711,3 +711,29 @@ macros on the site, 358 of them non-PvP.
   so the Mikey collection's exclude list drops Default's Eagle Eye macro for
   his characters. Default keeps it for everyone else. An Eagle Eye macro
   already made isn't deleted: delete it by hand. Not yet checked in game.
+
+- **~Uhoh and ~Bandage keep the question mark (0.2.55, Mikey's screenshot,
+  2026-12-04: ~Bandage held Silk Bandage but wore another bandage's icon):**
+  `GetMacroInfo` returns the icon `#showtooltip` is showing, not the saved
+  one, so `WriteGeneral`'s "an existing one keeps its own" wrote the old
+  bandage's picture in as the icon when the text changed, and the game only
+  swaps the icon of a question-mark macro. Consumables now passes `ns.ICON`
+  (134400). With that icon `WriteGeneral` can't compare icons, so it writes
+  once a session (`pinned`; fixes a frozen icon at the next login or
+  `/reload`) and then only on a text change. The other ~ macros are
+  unchanged (fixed text, or their own icon). Not yet checked in game.
+
+- **~Bandage changes are logged (0.2.56, Mikey's ask, 2026-12-11: "log when
+  the bandage macro updates"):** `BandageWrite` reads the macro's body before
+  writing (`GetMacroBody`), and when the write is "rewritten" and the text
+  differs (carriage returns and trailing space ignored, as `SameText`), it
+  prints "~Bandage now uses <new> (was <old>).", names from the `item:` ID
+  (`C_Item.GetItemNameByID`, else "item N"; "no bandage" for none). The
+  0.2.55 once-a-session icon write has the same text, so it stays quiet; a
+  new ~Bandage already says "made". ~Uhoh isn't logged (only asked for
+  ~Bandage). Not yet checked in game.
+
+- **No Enrage macro (0.2.57, Mikey's ask, 2026-12-11):** Enrage is on the
+  Default druid exclude list, so no druid gets one from auto mode (Default's
+  excludes apply under every collection, Mikey's included). One already made
+  stays until deleted by hand. Not yet checked in game.
