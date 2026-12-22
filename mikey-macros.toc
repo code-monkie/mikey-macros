@@ -3,7 +3,7 @@
 ## Notes: Creates your class macros for the spells you know. Type /mma for commands.
 ## Author: mikey
 ## Category: Mikey
-## Version: 0.2.57
+## Version: 0.2.59
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## SavedVariablesPerCharacter: MikeyMacrosCharDB
 
@@ -25,6 +25,7 @@ Collections\Mikey\Druid.lua
 Collections\Mikey\Warlock.lua
 Collections\Mikey\Paladin.lua
 Collections\Mikey\Mage.lua
+Collections\Mikey\Warrior.lua
 Collections\Ulako\Shaman.lua
 Collections\Ulako\Mage.lua
 Collections\ClassicWowForever\Rogue.lua

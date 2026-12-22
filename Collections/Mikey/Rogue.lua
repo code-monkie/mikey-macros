@@ -59,10 +59,12 @@ ns.Collection("Mikey").ROGUE = {
     -- moueover, if not next target"): a living enemy under the mouse becomes the target; with none, the nearest
     -- enemy, but only when you have no living enemy targeted, so a press never cycles off the mob you're on.
     -- Targeting doesn't break stealth.
+    -- 0.2.58 (Mikey, 2026-12-21: "kidney shot should be fully excluded from targeting above"): the two target
+    -- lines only in stealth, so Kidney Shot always goes on the target that holds your combo points.
     { name = "Stun", learn = "Cheap Shot", spells = { "Cheap Shot", "Kidney Shot" }, body = [[
         #showtooltip
-        /target [@mouseover,harm,nodead] mouseover
-        /targetenemy [noharm][dead]
+        /target [@mouseover,harm,nodead,stealth] mouseover
+        /targetenemy [stealth,noharm][stealth,dead]
         /use [stealth] Cheap Shot; Kidney Shot
     ]] },
 }

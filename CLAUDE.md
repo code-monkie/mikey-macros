@@ -449,7 +449,7 @@ more. Part of Mikey's KISS addon set for WoW Forever (live launch 4 Nov 2026).
 | Collection | Classes | Notes |
 |---|---|---|
 | Default | Druid, Hunter, Mage, Paladin, Priest, Rogue, Shaman, Warlock | No Warrior file yet. Prowl is a `c.form` built body. |
-| Mikey | Rogue, Shaman, Hunter, Druid, Warlock, Paladin, Mage | Mikey's own; his style rules below. Mage added 2026-11-04 (Polymorph only). |
+| Mikey | Rogue, Shaman, Hunter, Druid, Warlock, Paladin, Mage, Warrior | Mikey's own; his style rules below. Mage added 2026-11-04 (Polymorph only), Warrior 2026-12-22 (Charge only). |
 | Ulako | Shaman, Mage | Placeholder; don't review. |
 | ClassicWowForever | Rogue | Snapshot of classicwowforever.com; 8 classes to go. |
 
@@ -737,3 +737,24 @@ macros on the site, 358 of them non-PvP.
   Default druid exclude list, so no druid gets one from auto mode (Default's
   excludes apply under every collection, Mikey's included). One already made
   stays until deleted by hand. Not yet checked in game.
+
+- **Stun targets only in stealth (0.2.58, Mikey's ask, 2026-12-21: "kidney
+  shot should be fully excluded from targeting above"):** 0.2.49's two
+  target lines now carry `stealth` (`/target [@mouseover,harm,nodead,stealth]
+  mouseover`, `/targetenemy [stealth,noharm][stealth,dead]`, stealth inside
+  each bracket as Default's Stealth does). Out of stealth Kidney Shot stays
+  on the target holding your combo points. Rewritten at the next refresh.
+  Not yet checked in game.
+
+- **Mikey warrior collection, with Charge (0.2.59, Mikey's ask,
+  2026-12-22):** `Collections/Mikey/Warrior.lua`, one macro for now. A living
+  enemy under the mouse becomes the target, else `/targetenemy
+  [noharm][dead]` picks the nearest when you have no living enemy targeted
+  (0.2.49's Stun lines); then a plain `/use Charge` (no conditions, so the
+  macro always shows Charge's icon; Mikey, same day), then Hamstring on the
+  mouseover, else the target. Hamstring's line appears once it's learned, and it gets no
+  macro of its own (covered). `/dismount [mounted]` first. No `/startattack`:
+  Charge starts your attack by itself on Forever, and `/stopattack` in the
+  macro doesn't stop it (Mikey, checked in game 2026-12-22). A warrior needs `/mma use mikey`; a
+  generated Charge macro is then rewritten in place. A new file in the TOC:
+  **full game restart**. Not yet checked in game.

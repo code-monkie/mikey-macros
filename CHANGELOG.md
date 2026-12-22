@@ -8,6 +8,32 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2026-12-21: 0.2.58 -> 0.2.59, Stun targets only in stealth; Mikey warrior Charge
+
+On disk, not yet committed, on top of the 0.2.57 commit.
+
+- **0.2.59** (Mikey's ask, 2026-12-22: "need a mma mikey collection for
+  warriors, with something based on this charge macro"). New Mikey warrior
+  collection with one macro, Charge: a living enemy under the mouse becomes
+  your target, else the nearest enemy if you have none; then Charge (no
+  conditions, so the macro keeps Charge's icon), and
+  Hamstring (mouseover, else target) once it's learned. It dismounts first
+  and has no `/startattack`: Charge starts your attack by itself, and
+  `/stopattack` didn't stop it (Mikey, checked in game). Files: `Collections/Mikey/Warrior.lua` (new),
+  `mikey-macros.toc`, README and collections guide. Needs a full game
+  restart, then `/mma use mikey` on the warrior. Not yet checked in game.
+
+- **0.2.58** (Mikey's ask, 2026-12-21: "kidney shot should be fully
+  excluded from targeting above. so probably should add stealth to the
+  targeting conditions?"). The Mikey rogue's Stun now reads `/target
+  [@mouseover,harm,nodead,stealth] mouseover` and `/targetenemy
+  [stealth,noharm][stealth,dead]`, so the mouseover and nearest-enemy
+  targeting only happen for Cheap Shot. Out of stealth, Kidney Shot goes on
+  your current target, the one holding your combo points; a mouseover no
+  longer moves you off it. File: `Collections/Mikey/Rogue.lua`. Rewritten at
+  the next refresh (body differs). `/reload` is enough. Not yet checked in
+  game.
+
 ## 2026-12-04: 0.2.55 -> 0.2.57, ~Uhoh and ~Bandage keep the question mark icon; ~Bandage changes are logged; no Enrage macro
 
 On disk, not yet committed, on top of the 0.2.54 commit.
