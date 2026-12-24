@@ -82,7 +82,7 @@
 </tr>
 <tr>
 <td><code>/mma bar</code></td>
-<td>Put <code>~Attack</code>, <code>~Ranged</code> (classes that get it), <code>~Cancel</code> and <code>To the Face</code> (on the 0 key) on your bars, the way a brand-new character gets them. Taken buttons are left alone.</td>
+<td>Put <code>~Attack</code>, <code>~Ranged</code> (classes that get it), <code>~Cancel</code> (a paladin's own version for paladins) and <code>To the Face</code> (on the 0 key) on your bars, the way a brand-new character gets them. Taken buttons are left alone.</td>
 </tr>
 <tr>
 <td><code>/mma toggle</code></td>
@@ -186,7 +186,7 @@ one changes (after combat, if you're in it). It isn't put on a bar: drag it from
 Character tab of <code>/macro</code>. <code>/mma toggle</code> says which three it remembers
 and writes the macro now. Edits in game don't last.</p>
 <h3 id="mm-uhoh"><code>/mma uhoh</code> and <code>/mma bandage</code></h3>
-<p>Two general macros follow what's in your bags, on every character, made if they're
+<p>These general macros follow what's in your bags, on every character unless noted, made if they're
 missing and rewritten out of combat when your bags, level or skills change (they
 keep their bar spots):</p>
 <ul>
@@ -197,6 +197,8 @@ what it would use right now.</li>
 <li><strong><code>~Bandage</code>:</strong> the best bandage you carry that your First Aid can use,
 on the friendly unit under the mouse, else your friendly target, else you. Run out
 mid-fight and it does nothing until the fight ends.</li>
+<li><strong><code>~Drink</code></strong> (0.2.64, mages only): the best conjured water you carry
+that you're high enough level for. With none, the button shows a greyed water.</li>
 </ul>
 <p>They're always on; edits in game don't last. <code>/mma uhoh</code> and
 <code>/mma bandage</code> rewrite them now and say what they hold. An older
@@ -255,8 +257,8 @@ auto mode on or off, the general (account) macros <code>~Attack</code>, <code>~R
 (<code>new general macro: ...</code>) and rewritten if they say anything else
 (<code>updated general macro: ...</code>). They're rewritten in place, so they keep their bar
 spots, but hand edits don't last past the next login: a deleted one comes back, and an
-edited one goes back to the text below. <code>~Uhoh</code> and <code>~Bandage</code> are kept the
-same way as your bags change (see <a href="#mm-uhoh"><code>/mma uhoh</code></a>), and paladins,
+edited one goes back to the text below. <code>~Uhoh</code>, <code>~Bandage</code> and a mage's
+<code>~Drink</code> are kept the same way as your bags change (see <a href="#mm-uhoh"><code>/mma uhoh</code></a>), and paladins,
 warriors and shamans get the character macro <code>~Toggle</code> (see
 <a href="#mm-toggle"><code>/mma toggle</code></a>).</li>
 <li id="attack-macro"><strong>The ~Attack macro:</strong> a brand-new (level 1) character also gets the
@@ -291,12 +293,23 @@ and drops the buffs that get in the way:
 /cancelaura Stealth
 /cancelaura Aspect of the Cheetah
 /cancelaura Aspect of the Pack
-/cancelaura Divine Shield
-/cancelaura Divine Protection</code></pre>
+/cancelaura Ice Block
+/cancelaura Blessing of Protection</code></pre>
 Off the mount, out of melee, the pet called back, then out of stealth, or out of your
 form when you're not stealthed (so a prowling cat stays a cat: press it again to leave
 the form). A brand-new character of any class gets it on bar 5, button 4, if that
 button is empty; if it's taken, chat says so.</li>
+<li id="paladin-cancel-macro"><strong>The ~Cancel Paladin macro</strong> (0.2.61): paladins get
+their own character macro in place of <code>~Cancel</code>, with only what can apply to them:
+<pre><code>/dismount
+/stopattack
+/cancelaura Aspect of the Pack
+/cancelaura Divine Shield
+/cancelaura Divine Protection
+/cancelaura Blessing of Protection</code></pre>
+It's made and kept up to date at login like the general macros, whichever collection you
+follow, and takes the place of <code>~Cancel</code> on every button of your bars. It needs one
+free character macro slot; without one, chat says so and <code>~Cancel</code> stays.</li>
 <li id="rm-macro"><strong>The ~RM macro</strong> (0.2.3 to 0.2.33) is no longer made: mikey-follow's
 leader button marks the group on a right-click instead. A <code>~RM</code> already on an account
 isn't deleted; remove it in <code>/macro</code> if you don't use it.</li>

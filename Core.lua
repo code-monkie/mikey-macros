@@ -487,6 +487,17 @@ local function Refresh(force)
     for _, def in ipairs(defs) do skip[def.name], skip[GeneralName(def.name)] = true, true end
     UpgradeGenerated(have, skip, updated)
     if #defs == 0 then return updated end
+    -- 0.2.68 (Mikey's ask, 2026-12-24: Maul to Feral Attack): an entry's old name (def.was) is renamed in place, so it
+    -- keeps its bar spots. The game re-sorts macros by name, so they're looked up again after each.
+    for _, def in ipairs(defs) do
+        local old = def.was and not Lookup(have, def.name) and Lookup(have, def.was)
+        if old then
+            local _, icon, body = GetMacroInfo(old)
+            EditMacro(old, have[def.was] and def.name or GeneralName(def.name), icon, body)
+            have = CharacterMacros()
+            Print("renamed the macro " .. def.was .. " to " .. def.name .. " (it should stay on your bars).")
+        end
+    end
     local ctx = Context(KnownSpells())
     for _, def in ipairs(defs) do
         local index = Lookup(have, def.name)         -- 0.2.42: or its General-tab copy
@@ -698,10 +709,18 @@ local FOCUS_ICON = 132212  -- ability_hunter_snipershot (Wowhead Forever's icon 
 -- 0.2.44 (Mikey's ask, 2026-11-26): Divine Shield and Divine Protection off too, before the aura line. 235 of the
 -- 255 characters (179 before).
 -- 0.2.45 (Mikey's ask, 2026-11-27): the "/use !Devotion Aura" line is gone. 215 characters.
+-- 0.2.60 (Mikey's ask, 2026-12-22): Blessing of Protection off too.
+-- 0.2.61 (Mikey's ask, 2026-12-22): Divine Shield and Divine Protection moved to the paladins' own macro
+-- (PALADIN_CANCEL_BODY), Ice Block added. 216 of 255.
 local CANCEL_BODY = "/dismount\n/stopattack\n/petfollow\n/cancelform [nostealth]\n/cancelaura Prowl\n/cancelaura Stealth\n"
-    .. "/cancelaura Aspect of the Cheetah\n/cancelaura Aspect of the Pack\n/cancelaura Divine Shield\n"
-    .. "/cancelaura Divine Protection"
+    .. "/cancelaura Aspect of the Cheetah\n/cancelaura Aspect of the Pack\n"
+    .. "/cancelaura Ice Block\n/cancelaura Blessing of Protection"
 local CANCEL_ICON = 136047   -- the icon the accounts' ~Cancel already wears
+-- 0.2.61 (Mikey's ask, 2026-12-22: "it would wholly replace the general macro for paladins only"): the paladins' own,
+-- a character macro kept by PaladinCancel. Only what can apply to a paladin: no pet, stealth or Ice Block, and no
+-- /cancelform (an aura may count as a form). 143 characters.
+local PALADIN_CANCEL_BODY = "/dismount\n/stopattack\n/cancelaura Aspect of the Pack\n/cancelaura Divine Shield\n"
+    .. "/cancelaura Divine Protection\n/cancelaura Blessing of Protection"
 
 local function SwapIntoBars(made)
     local placed = {}
@@ -855,15 +874,67 @@ end
 -- since 0.2.34 (EnsureGeneral; the account's own before). A taken button is left alone
 -- (said in chat). Out of combat, empty cursor only.
 local CANCEL_MACRO = "~Cancel"
+-- 0.2.61: a paladin's bars get "~Cancel Paladin" instead. Its own name, since macros are looked up by name.
+local PALADIN_CANCEL = "~Cancel Paladin"
+
+-- What this character's cancel button should hold: a paladin's own macro once it's made, else the general one
+local function CancelIndex()
+    local _, class = UnitClass("player")
+    local own = class == "PALADIN" and CharacterMacros()[PALADIN_CANCEL]
+    return own or GeneralMacroIndex(CANCEL_MACRO), own and true or false
+end
+
+-- 0.2.61: every bar button holding the general ~Cancel gets the paladin's own (each login and /mma bar, so one
+-- dragged on later is swapped too). By the button's macro name, not its id. Out of combat, empty cursor only.
+local function SwapPaladinCancel()
+    local index, own = CancelIndex()
+    if not own or InCombatLockdown() or GetCursorInfo() then return end
+    local text = (C_ActionBar and C_ActionBar.GetActionText) or GetActionText
+    if not text then return end
+    local swapped = 0
+    for slot = 1, 180 do
+        if GetActionInfo(slot) == "macro" and text(slot) == CANCEL_MACRO then
+            PickupMacro(index)
+            PlaceAction(slot) -- the general one comes back on the cursor
+            ClearCursor()
+            swapped = swapped + 1
+        end
+    end
+    if swapped > 0 then Print(PALADIN_CANCEL .. " took " .. CANCEL_MACRO .. "'s place on your bars.") end
+end
+
+-- 0.2.61: make or rewrite the paladin's cancel macro, as EnsureGeneral does the general ones, then swap it onto the
+-- bars. A character macro only; with that tab full, chat says so and the general ~Cancel stays.
+local function PaladinCancel()
+    local _, class = UnitClass("player")
+    if class ~= "PALADIN" or InCombatLockdown() then return end
+    local have, count = CharacterMacros()
+    local index = have[PALADIN_CANCEL]
+    if index then
+        local _, icon, body = GetMacroInfo(index)
+        if not SameText(body, PALADIN_CANCEL_BODY) or icon ~= CANCEL_ICON then
+            EditMacro(index, PALADIN_CANCEL, CANCEL_ICON, PALADIN_CANCEL_BODY)
+            Print("updated " .. PALADIN_CANCEL .. ".")
+        end
+    elseif count < CharacterMax() then
+        CreateMacro(PALADIN_CANCEL, CANCEL_ICON, PALADIN_CANCEL_BODY, true)
+        Print("new character macro: " .. PALADIN_CANCEL)
+    else
+        Print("|cffff6060no free character slots|r for " .. PALADIN_CANCEL .. "; " .. CANCEL_MACRO
+            .. " doesn't drop Divine Shield or Divine Protection.")
+    end
+    SwapPaladinCancel()
+end
+
 local function PlaceCancel()
-    local index = GeneralMacroIndex(CANCEL_MACRO)
+    local index, own = CancelIndex()
     if index == 0 or InCombatLockdown() or GetCursorInfo() then return end
     local button = _G.MultiBar5Button4
     local slot = button and button.action or 148
     local kind, id = GetActionInfo(slot)
     if kind == "macro" and id == index then return end
     if kind then
-        Print("bar 5 button 4 is taken; drag the " .. CANCEL_MACRO .. " macro onto your bar by hand.")
+        Print("bar 5 button 4 is taken; drag the " .. (own and PALADIN_CANCEL or CANCEL_MACRO) .. " macro onto your bar by hand.")
         return
     end
     PickupMacro(index)
@@ -953,6 +1024,7 @@ local function PlaceBar()
     if InCombatLockdown() then Print("not in combat; try /mma bar again after the fight.") return end
     if GetCursorInfo() then Print("empty the cursor first, then /mma bar again.") return end
     EnsureGeneral()
+    PaladinCancel()                                   -- 0.2.61
     local _, class = UnitClass("player")
     PlaceAttack()
     if RANGED_CLASSES[class] then PlaceRanged(RANGED_CLASSES[class]) end
@@ -1392,11 +1464,13 @@ local function Schedule()
         runCache = {}
         -- the shared reads end with the run, even if a step errors (then the error is reported as usual)
         local ok, err = pcall(function()
-            if not ensured then
+            local first = not ensured
+            if first then
                 ensured = true
                 EnsureGeneral()
             end
             Adopt()
+            if first then PaladinCancel() end   -- 0.2.61: after Adopt, which reads "no character macros" as brand new
             CheckConflicts()
             Refresh()
             AutoCreate()

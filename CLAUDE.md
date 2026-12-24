@@ -59,6 +59,8 @@ more. Part of Mikey's KISS addon set for WoW Forever (live launch 4 Nov 2026).
     `#showtooltip` can't show (pet spells); Pet Attack uses the pet bar's
     `Ability_GhoulFrenzy`. Otherwise the question mark, so `#showtooltip`
     picks the icon. Refresh also sets it on a macro still on the question mark.
+  - `was` (optional, 0.2.68): the entry's old name; a macro still called that
+    is renamed in place.
   - `body`: macro text (at most 255 after trimming), or `function(c)` returning
     it. Context: `c.knows(spell)`, `c.dagger`, `c.form("Cat Form")` (the
     form's current `[form:N]` number, or nil).
@@ -758,3 +760,96 @@ macros on the site, 358 of them non-PvP.
   macro doesn't stop it (Mikey, checked in game 2026-12-22). A warrior needs `/mma use mikey`; a
   generated Charge macro is then rewritten in place. A new file in the TOC:
   **full game restart**. Not yet checked in game.
+
+- **~Cancel drops Blessing of Protection (0.2.60, Mikey's ask, 2026-12-22):**
+  `/cancelaura Blessing of Protection` is the last line. 250 of 255
+  characters then; 0.2.61 made room.
+  Managed, so every account's ~Cancel is rewritten at the next login or
+  `/reload`. Checked in game
+  (Mikey, 2026-12-22): works.
+
+- **Paladins get their own cancel macro (0.2.61, Mikey's ask, 2026-12-22: "it
+  would wholly replace the general macro for paladins only"):** a character
+  macro, `~Cancel Paladin`, made and rewritten at login by `PaladinCancel`
+  (Core.lua), whatever collection is followed. Not a collection macro: those
+  hang on a learned spell and would take that spell's own macro.
+  - Holds `/dismount`, `/stopattack`, and `/cancelaura` for Aspect of the
+    Pack, Divine Shield, Divine Protection and Blessing of Protection (143
+    characters). No `/cancelform`: a paladin's aura may count as a form on
+    Forever (not checked).
+  - Its own name, since macros are found by name. `SwapPaladinCancel` puts it
+    on every button holding the general `~Cancel`, at each login and
+    `/mma bar`; new paladins get it on bar 5 button 4 (`CancelIndex`).
+  - Runs after `Adopt`, which takes a level 1 character with no character
+    macros as brand new. Character tab full: chat says so, `~Cancel` stays.
+  - The general `~Cancel` lost Divine Shield and Divine Protection and gained
+    Ice Block: 216 of 255 characters.
+  `/reload` is enough. Checked in game
+  (Mikey, 2026-12-22): works.
+
+- **Conjure Water and Conjure Food excluded for Mikey's mages (0.2.62,
+  Mikey's ask, 2026-12-23):** mikey-halo 0.30.0's Conjure ring (Ring 4) casts
+  them. Conjure Mana Agate stays off the list, since listing it would drop
+  Default's Mana Gem macro. Macros already made aren't deleted: delete them
+  by hand. `/reload` is enough. Not yet checked in game.
+
+- **Frost Armor excluded for Mikey's mages (0.2.63, Mikey's ask,
+  2026-12-23):** mikey-halo 0.30.0's Armor ring (Ring 3) casts it. A Frost
+  Armor macro already made isn't deleted. `/reload` is enough. Not yet
+  checked in game.
+
+- **~Drink for mages (0.2.64, Mikey's ask, 2026-12-23: "drinks the highest
+  current level of conjured water"):** a managed General macro in
+  `Consumables.lua`, made and rewritten only on a mage, like ~Bandage: the
+  best conjured water in the bags that the mage's level allows, by item ID.
+  With none, it points at the best one for the level, so the button shows a
+  greyed water. No slash command and no chat line on a change. Classic's item
+  IDs; only 5350 checked on Wowhead Forever. `/reload` is enough. Not yet
+  checked in game.
+
+- **Ravage rolled into Shred for Mikey's druids (0.2.65, Mikey's ask,
+  2026-12-24: "I want it to roll up into Shred, switched based on stealth
+  status"):** a `Shred` entry in `Collections/Mikey/Druid.lua`: Ravage in
+  stealth, Shred out of it. `/startattack` only out of stealth, with the
+  rogue's stealth targeting line in its place. Until Ravage is learned it's
+  Shred alone. An existing Shred macro is rewritten where it is; a Ravage
+  macro already made isn't deleted. `/reload` is enough. **Accepted in game
+  (Mikey, 2026-12-24): "shred macro works".**
+
+- **Druid buttons shared by form (0.2.66, Mikey's ask, 2026-12-24, after a
+  review of the Mikey collection and Bootsy's 40 druid macros):** in
+  `Collections/Mikey/Druid.lua`:
+  - `Maul`: Claw in cat, Maul in bear. `Growl`: Cower in cat, Growl in bear.
+    `Feral Charge`: the Cat or Bear one (auto mode had made three macros: the
+    spellbook lists a plain one too). From caster form each shifts to bear
+    first. From cat they no longer do; the `Bear` macro does. Cat Form's
+    number comes from `c.form`.
+  - `Cure Poison`: Abolish Poison once known, else Cure Poison ("a pure
+    upgrade").
+  - Macros of those names are rewritten where they are. The leftovers (Claw,
+    Feral Charge2, DR Feral Charge3, DR Cower, DR AP) aren't deleted.
+  - Also suggested, not picked: Swipe + Rake, Roar + Rip, Challenging Roar +
+    Tranquility, Prowl + Dash; and Soothe Animal's generated macro opens with
+    `/startattack`, which attacks the beast.
+  `/reload` is enough. Not yet checked in game.
+
+- **Feral Charge simplified (0.2.67, Mikey, 2026-12-24: "No need to
+  overcomplicate"):** the plain `/use Feral Charge` casts the right charge in
+  both forms (Mikey, in game), so 0.2.66's form checks and shift to bear are
+  gone. A living enemy under the mouse becomes the target first
+  (`/target [@mouseover,harm,nodead] mouseover`), then `/startattack` and the
+  charge. `/reload` is enough. **Accepted in game (Mikey, 2026-12-24).**
+
+- **Maul renamed Feral Attack (0.2.68, Mikey's ask, 2026-12-24):** the Maul /
+  Claw button. New collection field `was` (the entry's old name): `Refresh`
+  renames an existing macro of that name in place, then looks the macros up
+  again, since the game re-sorts them by name. Nothing happens if one with the
+  new name exists. `/reload` is enough. **Accepted in game (Mikey,
+  2026-12-24): "feral attack works".**
+
+- **Feral Charge's /use line kept (0.2.69, Mikey, 2026-12-24: "the actual /use
+  Feral Charge is being dropped on rewrite"):** `KnownOnly` drops clauses for
+  spells in `spells` that aren't known, and the plain "Feral Charge" evidently
+  isn't always in the spellbook (the Cat and Bear ones are). It's now only in
+  `learn`, so it's never trimmed and still gets no macro of its own.
+  `/reload` is enough. Not yet checked in game.

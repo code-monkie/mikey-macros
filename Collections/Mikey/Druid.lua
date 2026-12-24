@@ -3,7 +3,8 @@
 -- 16 characters; bodies at most 255.
 -- Bear is always [form:1] (the first form learned). Other form numbers depend
 -- on the order you learn forms, so they're filled in by c.form (Travel, 0.2.53).
--- Bear abilities shift you into Bear Form first if you aren't in it.
+-- Bear abilities shift you into Bear Form first if you aren't in it (those
+-- paired with a cat ability don't, from cat).
 -- One spell per macro, no modifier branches: Shift and Ctrl are their own
 -- bars (Shift+1-7, Ctrl+1-7).
 
@@ -46,6 +47,13 @@ ns.Collection("Mikey").DRUID = {
         /use [@mouseover,harm,nodead] [] Entangling Roots
     ]] },
 
+    -- 0.2.66 (Mikey, 2026-12-24: "treat abolish as a pure upgrade to cure poison"): one macro, Abolish Poison once
+    -- it's known, Cure Poison until then.
+    { name = "Cure Poison", spells = { "Cure Poison", "Abolish Poison" }, body = function(c)
+        return "#showtooltip\n/use [@mouseover,help,nodead] [@target,help,nodead] [@player] "
+            .. (c.knows("Abolish Poison") and "Abolish Poison" or "Cure Poison")
+    end },
+
     -- Bear ---------------------------------------------------------------------
     -- Each bear ability's macro is made when that ability is learned (`learn`),
     -- not with Bear Form, which comes first (Mikey, 2026-11-03).
@@ -55,11 +63,18 @@ ns.Collection("Mikey").DRUID = {
         /use [noform:1] !Bear Form; Frenzied Regeneration
     ]] },
 
-    { name = "Maul", learn = "Maul", spells = { "Maul", "Bear Form" }, body = [[
-        #showtooltip Maul
+    -- 0.2.66 (Mikey's ask, 2026-12-24, from a review to cut his macro count): one button per pair of bear and cat
+    -- abilities, by form: Maul / Claw and Growl / Cower. In cat it's the cat's, so these no longer
+    -- shift a cat to bear (Bear does); from caster form they still do. Cat Form's number is filled in by c.form.
+    -- 0.2.68 (Mikey's ask): named Feral Attack, was Maul; `was` renames one already made, in place.
+    { name = "Feral Attack", was = "Maul", learn = { "Maul", "Claw" }, spells = { "Maul", "Claw", "Bear Form" }, body = function(c)
+        local cat = c.form("Cat Form") or 3
+        return ([[
+        #showtooltip [form:%d] Claw; Maul
         /startattack
-        /use [noform:1] !Bear Form; Maul
-    ]] },
+        /use [form:%d] Claw; [noform:1] !Bear Form; Maul
+        ]]):format(cat, cat)
+    end },
 
     { name = "Swipe", learn = "Swipe", spells = { "Swipe", "Bear Form" }, body = [[
         #showtooltip Swipe
@@ -67,9 +82,25 @@ ns.Collection("Mikey").DRUID = {
         /use [noform:1] !Bear Form; Swipe
     ]] },
 
-    { name = "Growl", learn = "Growl", spells = { "Growl", "Bear Form" }, body = [[
-        #showtooltip Growl
-        /use [noform:1] !Bear Form; [@mouseover,harm,nodead] [] Growl
+    { name = "Growl", learn = { "Growl", "Cower" }, spells = { "Growl", "Cower", "Bear Form" }, body = function(c)
+        local cat = c.form("Cat Form") or 3
+        return ([[
+        #showtooltip [form:%d] Cower; Growl
+        /use [form:%d] Cower; [noform:1] !Bear Form; [@mouseover,harm,nodead] [] Growl
+        ]]):format(cat, cat)
+    end },
+
+    -- The spellbook lists three (the plain one, Cat and Bear), so auto mode made three macros. The plain one casts the
+    -- right charge in either form (Mikey, in game, 2026-12-24); the other two are listed so they're covered. 0.2.67
+    -- (Mikey: "no need to overcomplicate"): no form checks; a living enemy under the mouse becomes the target first.
+    -- 0.2.69: the plain name stays out of `spells`: the spellbook doesn't always list it, so a rewrite took the /use
+    -- line out as an unknown spell.
+    { name = "Feral Charge", learn = { "Feral Charge", "Feral Charge (Cat)", "Feral Charge (Bear)" },
+        spells = { "Feral Charge (Cat)", "Feral Charge (Bear)" }, body = [[
+        #showtooltip Feral Charge
+        /target [@mouseover,harm,nodead] mouseover
+        /startattack
+        /use Feral Charge
     ]] },
 
     { name = "Roar", learn = "Demoralizing Roar", spells = { "Demoralizing Roar", "Bear Form" }, body = [[
@@ -80,6 +111,17 @@ ns.Collection("Mikey").DRUID = {
     { name = "Bash", learn = "Bash", spells = { "Bash", "Bear Form" }, body = [[
         #showtooltip Bash
         /use [noform:1] !Bear Form; [@mouseover,harm,nodead] [] Bash
+    ]] },
+
+    -- Cat ----------------------------------------------------------------------
+    -- 0.2.65 (Mikey's ask, 2026-12-24: "roll up into Shred, switched based on stealth status"): Ravage while
+    -- prowling, Shred out of it, so Ravage gets no macro of its own. In stealth the nearest enemy is targeted if you
+    -- have no living one (/startattack did that, but it breaks stealth), as the rogue's Backstab does.
+    { name = "Shred", spells = { "Shred", "Ravage" }, body = [[
+        #showtooltip
+        /targetenemy [stealth,noharm][stealth,dead]
+        /startattack [nostealth]
+        /use [stealth] Ravage; Shred
     ]] },
 
     -- Travel -------------------------------------------------------------------

@@ -29,12 +29,17 @@
 -- (GetSkillLineInfo, "First Aid"), kept until it can have changed; if neither has it, each bandage's own
 -- usability decides.
 --
+-- ~Drink (0.2.64, Mikey's ask, 2026-12-23): mages only, the best conjured water in your bags that you're high enough
+-- level for. With none, it holds the best one for your level, so the button shows a greyed water instead of a
+-- question mark. Kept the same way as the two above.
+--
 -- /mma uhoh and /mma bandage rewrite them now and say what they hold.
 
 local _, ns = ...
 
 local UHOH_NAME, UHOH_OLD = "~Uhoh", "Uhoh"
 local BANDAGE_NAME = "~Bandage"
+local DRINK_NAME = "~Drink"
 local MAX_BODY = 255
 
 -- 12.1.5 can hide values from addons (secret values); a hidden one is treated as unknown
@@ -268,6 +273,29 @@ local function BandageBody()
     return "#showtooltip\n/use " .. HELP .. "item:" .. id
 end
 
+-- ~Drink ----------------------------------------------------------------------------------------------------------
+-- { item ID, required level }, weakest first (Classic's IDs; the first also checked on Wowhead Forever)
+local WATER = {
+    { 5350, 1 },            -- Conjured Water
+    { 2288, 5 },            -- Conjured Fresh Water
+    { 2136, 15 },           -- Conjured Purified Water
+    { 3772, 25 },           -- Conjured Spring Water
+    { 8077, 35 },           -- Conjured Mineral Water
+    { 8078, 45 },           -- Conjured Sparkling Water
+    { 8079, 55 },           -- Conjured Crystal Water
+}
+
+local function DrinkBody()
+    local level, usable, carried = UnitLevel("player"), nil, nil
+    for _, e in ipairs(WATER) do
+        if e[2] <= level then
+            usable = e[1]
+            if Count(e[1]) > 0 then carried = e[1] end
+        end
+    end
+    return "#showtooltip\n/use item:" .. (carried or usable)
+end
+
 -- Writing ---------------------------------------------------------------------------------------------------------
 local saidFull = {}
 -- WriteGeneral's result; "made" and a full General tab (once a session) are said in chat
@@ -309,6 +337,11 @@ local function BandageWrite(loud)
     return result
 end
 
+local isMage = select(2, UnitClass("player")) == "MAGE"
+local function DrinkWrite()
+    if isMage then Write(DRINK_NAME, DrinkBody(), false) end
+end
+
 local SAY = {
     combat = "can't be rewritten in combat (the game blocks macro edits); it will be when the fight ends.",
     unchanged = "is already up to date.",
@@ -342,6 +375,7 @@ local function Soon()
         pending = false
         UhohWrite(false)
         BandageWrite(false)
+        DrinkWrite()
     end)
 end
 

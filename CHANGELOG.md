@@ -8,9 +8,71 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
-## 2026-12-21: 0.2.58 -> 0.2.59, Stun targets only in stealth; Mikey warrior Charge
+## 2026-12-21: 0.2.58 -> 0.2.69, Stun targets only in stealth; Mikey warrior Charge; ~Cancel drops BoP; paladins' own ~Cancel; no conjure or Frost Armor macros; ~Drink for mages; Ravage in Shred; druid bear / cat buttons
 
 On disk, not yet committed, on top of the 0.2.57 commit.
+
+- **0.2.69** (Mikey, 2026-12-24: "the actual /use Feral Charge is being dropped
+  on rewrite"). The plain spell name isn't always in the spellbook, so the
+  addon took the line out as an unknown spell. It no longer checks that name.
+  File: `Collections/Mikey/Druid.lua`. `/reload` is enough. Not yet checked in
+  game.
+
+- **0.2.68** (Mikey's ask, 2026-12-24). The druid Maul / Claw macro is named
+  Feral Attack. An existing Maul macro is renamed in place at login (a new
+  `was` field on collection entries). Files: `Core.lua`,
+  `Collections/Mikey/Druid.lua`, `docs/collections-guide.html`. `/reload` is
+  enough. Accepted in game (Mikey, 2026-12-24).
+
+- **0.2.67** (Mikey, 2026-12-24: "No need to overcomplicate"). The druid Feral
+  Charge macro is a plain `/use Feral Charge`, which works in both forms
+  (Mikey, in game), after making a living mouseover enemy the target. File:
+  `Collections/Mikey/Druid.lua`. `/reload` is enough. Accepted in game
+  (Mikey, 2026-12-24).
+
+- **0.2.66** (Mikey's ask, 2026-12-24, from a review to cut his macro count).
+  Mikey druids: Maul is Claw in cat, Growl is Cower in cat, one Feral Charge
+  for both forms, and Cure Poison casts Abolish Poison once it's known. The
+  old separate macros aren't deleted. File: `Collections/Mikey/Druid.lua`.
+  `/reload` is enough. Not yet checked in game.
+
+- **0.2.65** (Mikey's ask, 2026-12-24: "I want it to roll up into Shred,
+  switched based on stealth status"). The Mikey druid collection has a Shred
+  macro: Ravage in stealth, Shred out of it. Ravage no longer gets its own; one
+  already made isn't deleted. File: `Collections/Mikey/Druid.lua`. `/reload`
+  is enough. Accepted in game (Mikey, 2026-12-24).
+
+- **0.2.64** (Mikey's ask, 2026-12-23: "I need a ~Drink macro for my mage that
+  drinks the highest current level of conjured water"). A new managed General
+  macro, `~Drink`, made on mages only: the best conjured water in your bags,
+  rewritten as they change. Files: `Consumables.lua`, `docs/commands.html`.
+  `/reload` is enough. Not yet checked in game.
+
+- **0.2.63** (Mikey's ask, 2026-12-23: "Add frost armor to the ignore list").
+  Frost Armor joins the Mikey mage exclude list: mikey-halo 0.30.0's Armor
+  ring casts it. A macro already made isn't deleted. File:
+  `Collections/Mikey/Mage.lua`. `/reload` is enough. Not yet checked in game.
+
+- **0.2.62** (Mikey's ask, 2026-12-23). Conjure Water and Conjure Food are on
+  the Mikey mage exclude list: mikey-halo 0.30.0's Conjure ring casts them.
+  Macros already made aren't deleted. File: `Collections/Mikey/Mage.lua`.
+  `/reload` is enough. Not yet checked in game.
+
+- **0.2.61** (Mikey's ask, 2026-12-22: "it would wholly replace the general
+  macro for paladins only"). Paladins get a character macro, `~Cancel
+  Paladin`: dismount, stop attacking, and drop Aspect of the Pack, Divine
+  Shield, Divine Protection and Blessing of Protection. It's kept up to date
+  at login and takes `~Cancel`'s place on the paladin's bars. The general
+  `~Cancel` no longer drops Divine Shield or Divine Protection, and now drops
+  Ice Block (216 of 255 characters). Files: `Core.lua`,
+  `docs/commands.html`. `/reload` is enough. Checked in game
+  (Mikey, 2026-12-22): works.
+
+- **0.2.60** (Mikey's ask, 2026-12-22: "cancel macro should also cancel
+  bop"). ~Cancel ends with `/cancelaura Blessing of Protection`; 250 of 255
+  characters. Files: `Core.lua`, `docs/commands.html`. Rewritten on every
+  account at the next login or `/reload`. Checked in game
+  (Mikey, 2026-12-22): works.
 
 - **0.2.59** (Mikey's ask, 2026-12-22: "need a mma mikey collection for
   warriors, with something based on this charge macro"). New Mikey warrior

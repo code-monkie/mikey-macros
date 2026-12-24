@@ -176,7 +176,8 @@ addon reads them at load, so after saving:</p>
 </ol>
 <h3 id="rename-a-macro">Rename a macro</h3>
 <p>Renaming (<code>name</code>) is a remove plus an add: <code>/mma resync</code> creates the new name,
-and the old macro is left behind for you to delete in the macro window.</p>
+and the old macro is left behind for you to delete in the macro window. To rename it in place
+instead, add the old name as <code>was</code>: <code>{ name = "Feral Attack", was = "Maul", ... }</code>.</p>
 <h3 id="add-a-class-to-a-collection">Add a class to a collection</h3>
 <ol>
 <li>Create <code>Collections/&lt;Owner&gt;/&lt;Class&gt;.lua</code> (copy another class file and

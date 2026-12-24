@@ -18,3 +18,12 @@ ns.Collection("Mikey").MAGE = {
         /use [@focus] Polymorph
     ]] },
 }
+
+-- 0.2.62 (Mikey's ask, 2026-12-23): cast from mikey-halo's Conjure ring (0.30.0, Ring 4). The mana gem conjures
+-- are in Default's list already; Conjure Mana Agate can't be listed, or Default's Mana Gem macro would be dropped.
+ns.Exclude("MAGE", {
+    "Conjure Water",
+    "Conjure Food",
+    -- 0.2.63 (Mikey's ask, same day): cast from mikey-halo's Armor ring (Ring 3)
+    "Frost Armor",
+}, "Mikey")
