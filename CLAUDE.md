@@ -852,4 +852,17 @@ macros on the site, 358 of them non-PvP.
   spells in `spells` that aren't known, and the plain "Feral Charge" evidently
   isn't always in the spellbook (the Cat and Bear ones are). It's now only in
   `learn`, so it's never trimmed and still gets no macro of its own.
-  `/reload` is enough. Not yet checked in game.
+  `/reload` is enough. **Accepted in game (Mikey, 2026-12-24).**
+
+- **~Attack and ~Ranged keep the question mark (0.2.70, Mikey, 2026-12-25: a
+  thrown weapon on Dead Spool, but ~Ranged showed a crossbow):** 0.2.55's bug
+  again. Both had no icon in `GUARANTEED`, so a past text rewrite saved the
+  picture showing then (on disk: MIKEYKHAN2003 135531, MIKEYKHAN 134919; the
+  other two still 134400). They now pass `ICON`, so the first login or
+  `/reload` on each account puts the question mark back; that write is silent
+  when the text is the same. Not yet checked in game.
+
+- **No Bestial Wrath macro (0.2.71, Mikey's ask, 2026-12-26):** on the Mikey
+  hunter exclude list. It has one rank (Method's and Wowhead's Forever pages)
+  and nothing to target, and it's on mikey-halo's Utility ring. A macro already
+  made isn't deleted; Mikey removes it by hand. Not yet checked in game.

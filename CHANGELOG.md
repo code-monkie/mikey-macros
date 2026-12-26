@@ -8,6 +8,19 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2026-12-26: 0.2.69 -> 0.2.71, ~Ranged's icon follows the weapon again; no Bestial Wrath macro
+
+- **0.2.71** (Mikey's ask, 2026-12-26). Mikey hunters get no Bestial Wrath
+  macro: it has one rank and is on the Utility halo. One already made isn't
+  deleted. File: `Collections/Mikey/Hunter.lua`. `/reload` is enough. Not yet
+  checked in game.
+
+- **0.2.70** (Mikey, 2026-12-25: a thrown weapon, but ~Ranged showed a
+  crossbow). An old rewrite had saved the crossbow as the macro's own icon, so
+  `#showtooltip` couldn't change it. ~Attack and ~Ranged now always get the
+  question mark icon. File: `Core.lua`. `/reload` is enough. Not yet checked
+  in game.
+
 ## 2026-12-21: 0.2.58 -> 0.2.69, Stun targets only in stealth; Mikey warrior Charge; ~Cancel drops BoP; paladins' own ~Cancel; no conjure or Frost Armor macros; ~Drink for mages; Ravage in Shred; druid bear / cat buttons
 
 On disk, not yet committed, on top of the 0.2.57 commit.
@@ -15,8 +28,8 @@ On disk, not yet committed, on top of the 0.2.57 commit.
 - **0.2.69** (Mikey, 2026-12-24: "the actual /use Feral Charge is being dropped
   on rewrite"). The plain spell name isn't always in the spellbook, so the
   addon took the line out as an unknown spell. It no longer checks that name.
-  File: `Collections/Mikey/Druid.lua`. `/reload` is enough. Not yet checked in
-  game.
+  File: `Collections/Mikey/Druid.lua`. `/reload` is enough. Accepted in game
+  (Mikey, 2026-12-24).
 
 - **0.2.68** (Mikey's ask, 2026-12-24). The druid Maul / Claw macro is named
   Feral Attack. An existing Maul macro is renamed in place at login (a new

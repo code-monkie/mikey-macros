@@ -1000,17 +1000,20 @@ end
 -- 0.2.34 (Mikey's ask, 2026-11-18): fully managed. Once per login each is rewritten to the body here if it differs,
 -- and to its icon here if it has one; a hand edit doesn't last (change it here instead). Until 0.2.34 an existing
 -- one was left alone unless it had exactly a body this addon wrote before. Rewritten in place, so bar spots stay.
--- An entry's third value is its icon; without one the macro keeps its own (the question mark when made here, which
--- #showtooltip replaces).
-local GUARANTEED = { { ATTACK_MACRO, ATTACK_BODY }, { RANGED_MACRO, RANGED_BODY },
+-- An entry's third value is its icon. ICON is the question mark, which #showtooltip replaces.
+-- 0.2.70 (Mikey, 2026-12-25: a thrown weapon, but ~Ranged showed a crossbow): ~Attack and ~Ranged had no icon here,
+-- so a text rewrite saved the weapon's picture showing at the time, as ~Bandage's did (see WriteGeneral).
+local GUARANTEED = { { ATTACK_MACRO, ATTACK_BODY, ICON }, { RANGED_MACRO, RANGED_BODY, ICON },
     { FOCUS_MACRO, FOCUS_BODY, FOCUS_ICON },
     { "~Cancel", CANCEL_BODY, CANCEL_ICON } }
 local function EnsureGeneral()
     for _, m in ipairs(GUARANTEED) do
         local name = m[1]
+        local index = GeneralMacroIndex(name)
+        local same = index > 0 and SameText(GetMacroBody(index), m[2])   -- only the question mark written: say nothing
         local result = WriteGeneral(name, m[2], m[3])   -- 0.2.51: the shared write
         if result == "made" then Print("new general macro: " .. name)
-        elseif result == "rewritten" then Print("updated general macro: " .. name)
+        elseif result == "rewritten" and not same then Print("updated general macro: " .. name)
         elseif result == "full" then Print("|cffff6060no free general slots|r for the " .. name .. " macro") end
     end
 end
