@@ -78,13 +78,15 @@ ns.Collection("Default").HUNTER = {
     -- same mob ([noexists] checks your target; an existing target is kept).
     -- 0.2.34 (Mikey's ask, 2026-11-18): no more /petassist (from the 2026-11-02 trial). The pet stays on
     -- Passive and fights only when this sends it; ~Cancel's /petfollow calls it back.
+    -- 0.2.72 (Mikey, 2026-12-27: "half of the time the pet charge/attacks then runs back to me"): /petattack goes
+    -- last. A pet spell after it seems to replace the attack order, and a Passive pet then comes back.
     { name = "Pet Attack", learn = "Call Pet", spells = { "Call Pet" }, icon = "Ability_GhoulFrenzy", body = [[
         #showtooltip
         /target [noexists] mouseover
-        /petattack [@mouseover,harm,nodead] []
         /use Dash
         /use Dive
         /use [@mouseover,harm,nodead] [] Charge
+        /petattack [@mouseover,harm,nodead] []
     ]] },
 }
 

@@ -349,6 +349,8 @@ more. Part of Mikey's KISS addon set for WoW Forever (live launch 4 Nov 2026).
   hunter's "Raptor Strike" macro now runs `/use !Raptor Strike`, then
   `/use Mongoose Bite`. Existing macros are rewritten at the next login or
   `/reload` (the body changed). Not yet checked in game.
+  No `/startattack`, on purpose (Mikey, 2026-12-26: "I don't want to
+  accidentally pull"): at range it would start Auto Shot.
 - **Mikey hunter: every sting excluded (0.2.29, Mikey's ask, 2026-11-13):**
   Serpent, Scorpid and Wyvern Sting join Viper Sting on the Mikey
   collection's hunter exclude list. mikey-halo 0.23.0's sting ring (hunter
@@ -860,9 +862,62 @@ macros on the site, 358 of them non-PvP.
   picture showing then (on disk: MIKEYKHAN2003 135531, MIKEYKHAN 134919; the
   other two still 134400). They now pass `ICON`, so the first login or
   `/reload` on each account puts the question mark back; that write is silent
-  when the text is the same. Not yet checked in game.
+  when the text is the same. **Accepted in game (Mikey, 2026-12-26).**
 
 - **No Bestial Wrath macro (0.2.71, Mikey's ask, 2026-12-26):** on the Mikey
   hunter exclude list. It has one rank (Method's and Wowhead's Forever pages)
-  and nothing to target, and it's on mikey-halo's Utility ring. A macro already
-  made isn't deleted; Mikey removes it by hand. Not yet checked in game.
+  and nothing to target (it was on mikey-halo's Utility ring too, until 0.31.4,
+  2026-12-28). A macro already
+  made isn't deleted; Mikey removes it by hand. **Accepted in game (Mikey,
+  2026-12-26).**
+
+- **Hunter Pet Attack: `/petattack` last (0.2.72, Mikey, 2026-12-27: "half of
+  the time the pet charge/attacks then runs back to me"):** it was above Dash,
+  Dive and Charge. The likely cause: a pet spell after it replaces the attack
+  order, and once the spell is done a pet on Passive comes back; with the spell
+  on cooldown the order stood, hence half the time. Keep `/petattack` after any
+  pet spell. Tried by hand first (Mikey: "seems to be working with that
+  change"). An existing Pet Attack is rewritten at the next refresh. `/reload`
+  is enough. **Accepted in game (Mikey, 2026-12-27).**
+
+- **Rake shares its button with Nature's Swiftness (0.2.73, Mikey's ask,
+  2026-12-27: "rake in cat form, or nature's swiftness when in no stance"):** a
+  `Rake` entry in `Collections/Mikey/Druid.lua`; nothing in bear.
+  `/startattack` only in cat and out of stealth. Until one of the two is known
+  it's the other alone. An existing `Rake` or `DR Rake` is rewritten where it
+  is. The hand-made `D - Rake` (MIKEYKHAN, General tab) isn't found by that
+  name: Mikey renames it `DR Rake`. `DR NS` isn't deleted. `/reload` is
+  enough. **Accepted in game (Mikey, 2026-12-28).**
+
+- **Bear macros take Dire Bear Form, no `!` (0.2.74, Mikey's ask,
+  2026-12-28):** Bear, Feral Attack, Swipe, Growl, Roar and Bash in
+  `Collections/Mikey/Druid.lua` get their shift from `ToBear(c)`: Dire Bear
+  Form once known (40; Bear Form's rank 2 under another name), Bear Form until
+  then. Listing only Bear Form could have lost the shift at 40, if the
+  spellbook drops it then. The `!` did nothing behind `[noform:1]`. Travel
+  keeps its `!` fallback. Still assumes bear is form 1. `/reload` is enough.
+  **Accepted in game (Mikey, 2026-12-28)**; the Dire Bear half can't be
+  checked before 40.
+
+- **~Cancel keeps Aspect of the Cheetah (0.2.75, Mikey's ask, 2026-12-29:
+  "cancel macro should cancel pack but not cheetah"):** the `/cancelaura
+  Aspect of the Cheetah` line is gone from `CANCEL_BODY`; Pack is still
+  cancelled (it dazes the whole party, Cheetah only you). 182 of 255.
+  `~Cancel Paladin` never had Cheetah. Managed, so each account's ~Cancel
+  is rewritten at the next login or `/reload`. Not yet checked in game.
+
+- **~Bandage: First Aid not learned means no bandage (0.2.76, Mikey,
+  2026-12-30: "doesn't honor the current first aid, and updates the macro to
+  bandages they can't use"):** Dead Spool, no First Aid, got Silk Bandage (100).
+  `FirstAidRead` returned nil both for "not learned" and "can't read", and nil
+  fell back to `C_Item.IsUsableItem`, which evidently says yes without the
+  skill. Not in the `GetProfessions` list is now 0 (not kept, so it's read
+  again next time); the fallback is only for a client without that list.
+  `/mma bandage` says "First Aid 0 (not learned)". `/reload` is enough.
+  **Checked in game (Mikey, 2026-12-30).**
+
+- **No Water Breathing macro (0.2.77, Mikey's ask, 2026-12-30):** on the
+  Default shaman exclude list (so every collection), next to Water Walking and
+  Far Sight. mikey-halo 0.34.0's shaman Utility ring (Ring 6) casts all three.
+  One already made isn't deleted: delete it by hand. `/reload` is enough. Not
+  yet checked in game.

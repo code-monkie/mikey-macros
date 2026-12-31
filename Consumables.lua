@@ -26,8 +26,8 @@
 -- a channel, so a second /use in the same press would only fight the first. Run out mid-fight and it does nothing
 -- until the fight ends and it's rewritten. Classic's item IDs and skills; the battleground bandages aren't listed.
 -- The skill is read from the professions list (GetProfessions, skill line 129) or Classic's skill lines
--- (GetSkillLineInfo, "First Aid"), kept until it can have changed; if neither has it, each bandage's own
--- usability decides.
+-- (GetSkillLineInfo, "First Aid"), kept until it can have changed. Not in the list means not learned: no bandage
+-- (0.2.76). Each bandage's own usability decides only on a client with no professions list.
 --
 -- ~Drink (0.2.64, Mikey's ask, 2026-12-23): mages only, the best conjured water in your bags that you're high enough
 -- level for. With none, it holds the best one for your level, so the button shows a greyed water instead of a
@@ -217,7 +217,9 @@ local BANDAGES = {
 }
 local FIRST_AID_LINE = 129
 
--- your First Aid skill and where it was read, or nil
+-- your First Aid skill and where it was read; 0 if you haven't learned it; nil if this client can't say
+-- 0.2.76 (Mikey, 2026-12-30: Silk Bandage picked on a character without First Aid): not learned used to be nil too,
+-- which left it to IsUsableItem, and that says yes to a bandage you have no skill for
 local function FirstAidRead()
     if GetProfessions and GetProfessionInfo then
         local profs = { GetProfessions() }
@@ -238,14 +240,17 @@ local function FirstAidRead()
             end
         end
     end
+    if GetProfessions and GetProfessionInfo then return 0, "not learned" end
 end
 
 -- kept until it can have changed (a skill line changing, a "Your skill in ..." chat line, a level-up); nothing
--- found isn't kept
+-- found isn't kept (the list may not have loaded yet)
 local firstAidRank, firstAidFrom
 local function FirstAidSkill()
-    if not firstAidRank then firstAidRank, firstAidFrom = FirstAidRead() end
-    return firstAidRank, firstAidFrom
+    if firstAidRank then return firstAidRank, firstAidFrom end
+    local rank, from = FirstAidRead()
+    if rank and rank > 0 then firstAidRank, firstAidFrom = rank, from end
+    return rank, from
 end
 
 local function Usable(id)

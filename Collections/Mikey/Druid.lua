@@ -10,6 +10,12 @@
 
 local _, ns = ...
 
+-- 0.2.74 (Mikey's ask, 2026-12-28): the clause that shifts to bear. Dire Bear Form (40) is Bear Form's rank 2 under
+-- its own name, so it's used once it's known. No "!": [noform:1] already keeps a second press from recasting.
+local function ToBear(c)
+    return "[noform:1] " .. (c.knows("Dire Bear Form") and "Dire Bear Form" or "Bear Form")
+end
+
 ns.Collection("Mikey").DRUID = {
     -- Caster -------------------------------------------------------------------
     -- Wrath, Starfire, Mark of the Wild and Thorns: auto mode's generated macros
@@ -58,36 +64,33 @@ ns.Collection("Mikey").DRUID = {
     -- Each bear ability's macro is made when that ability is learned (`learn`),
     -- not with Bear Form, which comes first (Mikey, 2026-11-03).
     -- Into Bear Form; in bear, Frenzied Regeneration (36).
-    { name = "Bear", spells = { "Bear Form", "Frenzied Regeneration" }, body = [[
-        #showtooltip
-        /use [noform:1] !Bear Form; Frenzied Regeneration
-    ]] },
+    { name = "Bear", spells = { "Bear Form", "Dire Bear Form", "Frenzied Regeneration" }, body = function(c)
+        return "#showtooltip\n/use " .. ToBear(c) .. "; Frenzied Regeneration"
+    end },
 
     -- 0.2.66 (Mikey's ask, 2026-12-24, from a review to cut his macro count): one button per pair of bear and cat
     -- abilities, by form: Maul / Claw and Growl / Cower. In cat it's the cat's, so these no longer
     -- shift a cat to bear (Bear does); from caster form they still do. Cat Form's number is filled in by c.form.
     -- 0.2.68 (Mikey's ask): named Feral Attack, was Maul; `was` renames one already made, in place.
-    { name = "Feral Attack", was = "Maul", learn = { "Maul", "Claw" }, spells = { "Maul", "Claw", "Bear Form" }, body = function(c)
+    { name = "Feral Attack", was = "Maul", learn = { "Maul", "Claw" }, spells = { "Maul", "Claw", "Bear Form", "Dire Bear Form" }, body = function(c)
         local cat = c.form("Cat Form") or 3
         return ([[
         #showtooltip [form:%d] Claw; Maul
         /startattack
-        /use [form:%d] Claw; [noform:1] !Bear Form; Maul
-        ]]):format(cat, cat)
+        /use [form:%d] Claw; %s; Maul
+        ]]):format(cat, cat, ToBear(c))
     end },
 
-    { name = "Swipe", learn = "Swipe", spells = { "Swipe", "Bear Form" }, body = [[
-        #showtooltip Swipe
-        /startattack
-        /use [noform:1] !Bear Form; Swipe
-    ]] },
+    { name = "Swipe", learn = "Swipe", spells = { "Swipe", "Bear Form", "Dire Bear Form" }, body = function(c)
+        return "#showtooltip Swipe\n/startattack\n/use " .. ToBear(c) .. "; Swipe"
+    end },
 
-    { name = "Growl", learn = { "Growl", "Cower" }, spells = { "Growl", "Cower", "Bear Form" }, body = function(c)
+    { name = "Growl", learn = { "Growl", "Cower" }, spells = { "Growl", "Cower", "Bear Form", "Dire Bear Form" }, body = function(c)
         local cat = c.form("Cat Form") or 3
         return ([[
         #showtooltip [form:%d] Cower; Growl
-        /use [form:%d] Cower; [noform:1] !Bear Form; [@mouseover,harm,nodead] [] Growl
-        ]]):format(cat, cat)
+        /use [form:%d] Cower; %s; [@mouseover,harm,nodead] [] Growl
+        ]]):format(cat, cat, ToBear(c))
     end },
 
     -- The spellbook lists three (the plain one, Cat and Bear), so auto mode made three macros. The plain one casts the
@@ -103,15 +106,13 @@ ns.Collection("Mikey").DRUID = {
         /use Feral Charge
     ]] },
 
-    { name = "Roar", learn = "Demoralizing Roar", spells = { "Demoralizing Roar", "Bear Form" }, body = [[
-        #showtooltip Demoralizing Roar
-        /use [noform:1] !Bear Form; Demoralizing Roar
-    ]] },
+    { name = "Roar", learn = "Demoralizing Roar", spells = { "Demoralizing Roar", "Bear Form", "Dire Bear Form" }, body = function(c)
+        return "#showtooltip Demoralizing Roar\n/use " .. ToBear(c) .. "; Demoralizing Roar"
+    end },
 
-    { name = "Bash", learn = "Bash", spells = { "Bash", "Bear Form" }, body = [[
-        #showtooltip Bash
-        /use [noform:1] !Bear Form; [@mouseover,harm,nodead] [] Bash
-    ]] },
+    { name = "Bash", learn = "Bash", spells = { "Bash", "Bear Form", "Dire Bear Form" }, body = function(c)
+        return "#showtooltip Bash\n/use " .. ToBear(c) .. "; [@mouseover,harm,nodead] [] Bash"
+    end },
 
     -- Cat ----------------------------------------------------------------------
     -- 0.2.65 (Mikey's ask, 2026-12-24: "roll up into Shred, switched based on stealth status"): Ravage while
@@ -123,6 +124,17 @@ ns.Collection("Mikey").DRUID = {
         /startattack [nostealth]
         /use [stealth] Ravage; Shred
     ]] },
+
+    -- 0.2.73 (Mikey's ask, 2026-12-27): Rake in cat, Nature's Swiftness in no form, nothing in bear. /startattack only
+    -- in cat, so a healer's Nature's Swiftness doesn't start a fight.
+    { name = "Rake", spells = { "Rake", "Nature's Swiftness" }, body = function(c)
+        local cat = c.form("Cat Form") or 3
+        return ([[
+        #showtooltip [noform] Nature's Swiftness; Rake
+        /startattack [form:%d,nostealth]
+        /use [noform] Nature's Swiftness; [form:%d] Rake
+        ]]):format(cat, cat)
+    end },
 
     -- Travel -------------------------------------------------------------------
     -- Aquatic Form in water; Cat Form on land (from 20). 0.2.33 (Mikey's ask, 2026-11-17): named Travel, was Forms.

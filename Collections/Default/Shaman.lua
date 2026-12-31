@@ -25,6 +25,7 @@ ns.Collection("Default").SHAMAN = {
 ns.Exclude("SHAMAN", {
     "Far Sight",
     "Water Walking",
+    "Water Breathing",   -- 0.2.77 (Mikey's ask, 2026-12-30): cast from mikey-halo's shaman Utility ring (0.34.0, Ring 6)
     "Astral Recall",
     -- 0.2.14 (Mikey's ask, 2026-11-07): every totem, for every collection (only the Mikey collection had
     -- them before). Totems are cast from mikey-halo's rings.

@@ -94,6 +94,6 @@ ns.Exclude("HUNTER", {
     -- 0.2.54 (Mikey's ask, 2026-12-03): cast from mikey-halo's Utility ring (0.29.0, "!Eagle Eye"), so Default's
     -- Eagle Eye macro isn't made for Mikey's hunters
     "Eagle Eye",
-    -- 0.2.71 (Mikey's ask, 2026-12-26): one rank, nothing to target, and on the same ring
+    -- 0.2.71 (Mikey's ask, 2026-12-26): one rank, nothing to target
     "Bestial Wrath",
 }, "Mikey")

@@ -712,8 +712,10 @@ local FOCUS_ICON = 132212  -- ability_hunter_snipershot (Wowhead Forever's icon 
 -- 0.2.60 (Mikey's ask, 2026-12-22): Blessing of Protection off too.
 -- 0.2.61 (Mikey's ask, 2026-12-22): Divine Shield and Divine Protection moved to the paladins' own macro
 -- (PALADIN_CANCEL_BODY), Ice Block added. 216 of 255.
+-- 0.2.75 (Mikey's ask, 2026-12-29: "cancel macro should cancel pack but not cheetah"): the Aspect of the Cheetah
+-- line is gone; Pack is still cancelled. 182 of 255.
 local CANCEL_BODY = "/dismount\n/stopattack\n/petfollow\n/cancelform [nostealth]\n/cancelaura Prowl\n/cancelaura Stealth\n"
-    .. "/cancelaura Aspect of the Cheetah\n/cancelaura Aspect of the Pack\n"
+    .. "/cancelaura Aspect of the Pack\n"
     .. "/cancelaura Ice Block\n/cancelaura Blessing of Protection"
 local CANCEL_ICON = 136047   -- the icon the accounts' ~Cancel already wears
 -- 0.2.61 (Mikey's ask, 2026-12-22: "it would wholly replace the general macro for paladins only"): the paladins' own,

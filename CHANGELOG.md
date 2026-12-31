@@ -8,18 +8,60 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2026-12-30: 0.2.75 -> 0.2.77, ~Bandage skips bandages you have no First Aid for; no Water Breathing macro
+
+- **0.2.77** (Mikey's ask, 2026-12-30). Shamans get no Water Breathing macro:
+  mikey-halo 0.34.0's Utility ring casts it, with Water Walking and Far Sight,
+  which were already left out. One already made isn't deleted. File:
+  `Collections/Default/Shaman.lua`. `/reload` is enough. Not yet checked in
+  game.
+
+- **0.2.76** (Mikey, 2026-12-30: it "updates the macro to bandages they can't
+  use"). A character who hasn't learned First Aid got Silk Bandage. With no
+  First Aid found, the pick was left to the game's "is this usable" check,
+  which says yes. Now not learned counts as skill 0, so ~Bandage holds none.
+  Characters with First Aid are unchanged. File: `Consumables.lua`. `/reload`
+  is enough. Checked in game (Mikey, 2026-12-30).
+
+## 2026-12-29: 0.2.74 -> 0.2.75, ~Cancel keeps Aspect of the Cheetah
+
+- **0.2.75** (Mikey's ask, 2026-12-29: "cancel macro should cancel pack but
+  not cheetah"). The general `~Cancel` no longer has `/cancelaura Aspect of the
+  Cheetah`; `/cancelaura Aspect of the Pack` stays. File: `Core.lua`
+  (`CANCEL_BODY`, 182 of 255). Managed, so every account's ~Cancel is
+  rewritten at the next login or `/reload`. Not yet checked in game.
+
+## 2026-12-27: 0.2.71 -> 0.2.74, the hunter's pet stays on the mob after Charge; druid Rake / Nature's Swiftness; Dire Bear Form
+
+- **0.2.74** (Mikey's ask, 2026-12-28). The six Mikey druid macros that shift
+  to bear (Bear, Feral Attack, Swipe, Growl, Roar, Bash) use Dire Bear Form
+  once it's known, and lose a `!` that did nothing. File:
+  `Collections/Mikey/Druid.lua`. `/reload` is enough. Accepted in game (Mikey,
+  2026-12-28); Dire Bear Form itself can't be checked before 40.
+
+- **0.2.73** (Mikey's ask, 2026-12-27). The Mikey druid Rake macro casts Rake
+  in Cat Form and Nature's Swiftness in no form. The hand-made `D - Rake` has
+  to be renamed `DR Rake` to be picked up. File: `Collections/Mikey/Druid.lua`.
+  `/reload` is enough. Accepted in game (Mikey, 2026-12-28).
+
+- **0.2.72** (Mikey, 2026-12-27: "half of the time the pet charge/attacks then
+  runs back to me"). The hunter Pet Attack macro now sends the attack last,
+  after Dash, Dive and Charge, which likely replaced it. File:
+  `Collections/Default/Hunter.lua`. `/reload` is enough. Accepted in game
+  (Mikey, 2026-12-27).
+
 ## 2026-12-26: 0.2.69 -> 0.2.71, ~Ranged's icon follows the weapon again; no Bestial Wrath macro
 
 - **0.2.71** (Mikey's ask, 2026-12-26). Mikey hunters get no Bestial Wrath
   macro: it has one rank and is on the Utility halo. One already made isn't
-  deleted. File: `Collections/Mikey/Hunter.lua`. `/reload` is enough. Not yet
-  checked in game.
+  deleted. File: `Collections/Mikey/Hunter.lua`. `/reload` is enough. Accepted
+  in game (Mikey, 2026-12-26).
 
 - **0.2.70** (Mikey, 2026-12-25: a thrown weapon, but ~Ranged showed a
   crossbow). An old rewrite had saved the crossbow as the macro's own icon, so
   `#showtooltip` couldn't change it. ~Attack and ~Ranged now always get the
-  question mark icon. File: `Core.lua`. `/reload` is enough. Not yet checked
-  in game.
+  question mark icon. File: `Core.lua`. `/reload` is enough. Accepted in
+  game (Mikey, 2026-12-26).
 
 ## 2026-12-21: 0.2.58 -> 0.2.69, Stun targets only in stealth; Mikey warrior Charge; ~Cancel drops BoP; paladins' own ~Cancel; no conjure or Frost Armor macros; ~Drink for mages; Ravage in Shred; druid bear / cat buttons
 
