@@ -919,5 +919,5 @@ macros on the site, 358 of them non-PvP.
 - **No Water Breathing macro (0.2.77, Mikey's ask, 2026-12-30):** on the
   Default shaman exclude list (so every collection), next to Water Walking and
   Far Sight. mikey-halo 0.34.0's shaman Utility ring (Ring 6) casts all three.
-  One already made isn't deleted: delete it by hand. `/reload` is enough. Not
-  yet checked in game.
+  One already made isn't deleted: delete it by hand. `/reload` is enough.
+  **Accepted in game (Mikey, 2027-01-01).**

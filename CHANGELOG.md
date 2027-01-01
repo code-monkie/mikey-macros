@@ -13,8 +13,8 @@ The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 - **0.2.77** (Mikey's ask, 2026-12-30). Shamans get no Water Breathing macro:
   mikey-halo 0.34.0's Utility ring casts it, with Water Walking and Far Sight,
   which were already left out. One already made isn't deleted. File:
-  `Collections/Default/Shaman.lua`. `/reload` is enough. Not yet checked in
-  game.
+  `Collections/Default/Shaman.lua`. `/reload` is enough. Accepted in game
+  (Mikey, 2027-01-01).
 
 - **0.2.76** (Mikey, 2026-12-30: it "updates the macro to bandages they can't
   use"). A character who hasn't learned First Aid got Silk Bandage. With no
