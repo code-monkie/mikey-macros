@@ -18,6 +18,12 @@ ns.Collection("Default").PALADIN = {
         #showtooltip
         /use [@mouseover,help,dead] [@target,help,dead] [] Redemption
     ]] },
+    -- No [@player] step: you can't cast it on yourself (0.2.81, Mikey's ask, 2027-01-01).
+    -- The tooltip line names the spell, so the icon shows with no friend targeted (0.2.82, Mikey's ask, same day).
+    { name = "DI", spells = { "Divine Intervention" }, body = [[
+        #showtooltip Divine Intervention
+        /use [@mouseover,help,nodead] [@target,help,nodead] Divine Intervention
+    ]] },
 }
 
 ns.Exclude("PALADIN", {

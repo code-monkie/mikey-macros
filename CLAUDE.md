@@ -921,3 +921,35 @@ macros on the site, 358 of them non-PvP.
   Far Sight. mikey-halo 0.34.0's shaman Utility ring (Ring 6) casts all three.
   One already made isn't deleted: delete it by hand. `/reload` is enough.
   **Accepted in game (Mikey, 2027-01-01).**
+
+- **No Totemic Call macro (0.2.78, Mikey's ask, 2027-01-01):** on the Default
+  shaman exclude list (so every collection). Totemic Recall was already there,
+  but Forever's name for the spell is Totemic Call, and the list matches by
+  name. One already made isn't deleted: delete it by hand. `/reload` is
+  enough. Accepted in game (Mikey, 2027-01-02).
+
+- **HL3, rank 3 Holy Light (0.2.79, Mikey's ask, 2027-01-01):** in the Mikey
+  paladin collection, `learn = "Holy Light(Rank 3)"` as the druid's HT2. Holy
+  Light itself is spelled out there too (same body as the generated one), since
+  HL3 covers the spell and sync would skip it. A paladin that already knew rank
+  3 has it in `autoKnown`, so HL3 isn't made by itself: `/mma sync -n HL3`.
+  Accepted in game (Mikey, 2027-01-02).
+
+- **Sync ignores ranked names (0.2.80, Mikey, 2027-01-01: "why would it create
+  a tonne of blessing and [seal] macros when clearly those should all be
+  excepted"):** a 0.2.50 miss. `AddRanked` puts "Seal of Light(Rank 1)" in
+  `ClassSpells`, and only `AutoCreate` skipped such names; `Sync` and `SyncOne`
+  checked them against `excluded` and `covered`, which hold plain names. Each
+  one that got through made a macro for a single rank, under the plain
+  `AutoName`. Both skip ranked names now; a collection macro that learns a rank
+  (HT2, HL3) goes through `Definitions`, so it's unaffected. Anything new that
+  walks `ClassSpells` to generate macros must skip them too. Macros already
+  made are deleted by hand. Accepted in game (Mikey, 2027-01-02).
+
+- **DI without `[@player]` (0.2.81, Mikey's ask, 2027-01-01):** Divine
+  Intervention is in the Default paladin collection (so every paladin gets it),
+  mouseover friend, else friendly target. It can't be cast on yourself, so the
+  generated body's last step was no use. Same name as the generated macro (DI),
+  so one already made is rewritten in place. 0.2.82 (same day): `#showtooltip
+  Divine Intervention`, as LoH, since without `[@player]` no clause matches
+  when no friend is targeted. Accepted in game (Mikey, 2027-01-02).

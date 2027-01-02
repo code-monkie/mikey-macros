@@ -1211,7 +1211,10 @@ local function Sync(all)
         local excluded = Excluded(class)
         local spells = {}
         for low, name in pairs(ClassSpells()) do
-            if not covered[low] and not excluded[low] then spells[#spells + 1] = name end
+            -- 0.2.80: never a ranked name ("Seal of Light(Rank 1)"): the lists hold plain names, so it got past them
+            if not low:find("(rank ", 1, true) and not covered[low] and not excluded[low] then
+                spells[#spells + 1] = name
+            end
         end
         table.sort(spells)
         for _, spell in ipairs(spells) do
@@ -1266,7 +1269,8 @@ local function SyncOne(wanted)
         local _, class = UnitClass("player")
         local excluded = Excluded(class)
         for spellLow, spell in pairs(ClassSpells()) do
-            if AutoName(spell):lower() == low and not covered[spellLow] and not excluded[spellLow] then
+            if not spellLow:find("(rank ", 1, true)   -- 0.2.80, as in Sync
+                and AutoName(spell):lower() == low and not covered[spellLow] and not excluded[spellLow] then
                 name, body = AutoName(spell), AutoBody(spell)
                 break
             end

@@ -8,6 +8,42 @@ changelog in the outer repo (`_forever_\CHANGELOG.md`).
 
 The log starts with the 2026-11-28 changeset. Earlier history is only in git.
 
+## 2027-01-01: 0.2.77 -> 0.2.82, sync keeps to the skip lists; no Totemic Call macro; a rank 3 Holy Light; Divine Intervention without the self-cast step
+
+- **0.2.82** (Mikey's ask, 2027-01-01). DI's tooltip line names the spell
+  (`#showtooltip Divine Intervention`), so the button keeps its icon and
+  tooltip with no friend targeted, as Lay on Hands does. File:
+  `Collections/Default/Paladin.lua`. `/reload` is enough. Accepted in
+  game (Mikey, 2027-01-02).
+
+- **0.2.81** (Mikey's ask, 2027-01-01). Divine Intervention (DI) is now a
+  Default paladin macro: the friend under the mouse, else your friendly target.
+  The generated one ended in `[@player]`, but you can't cast it on yourself. A
+  DI already made is rewritten and keeps its bar spot. File:
+  `Collections/Default/Paladin.lua`. `/reload` is enough. Accepted in
+  game (Mikey, 2027-01-02).
+
+- **0.2.80** (Mikey, 2027-01-01: `/mma sync` made blessing, seal and aura
+  macros that "should all be excepted"). Since 0.2.50 the spell list also holds
+  ranked names ("Seal of Light(Rank 1)"), and sync checked those against skip
+  lists that hold plain names, so they got through, tied to one rank. Sync and
+  `/mma sync -n` now ignore ranked names for generated macros, as auto mode
+  already did; HT2 and HL3 still work. Macros already made aren't deleted.
+  File: `Core.lua`. `/reload` is enough. Accepted in game (Mikey, 2027-01-02).
+
+- **0.2.79** (Mikey's ask, 2027-01-01: "a separate paladin holy light macro
+  targeted at rank 3"). New Mikey paladin macro HL3: Holy Light(Rank 3) on the
+  friend under the mouse, else your friendly target, else you. Holy Light is
+  unchanged. A paladin that already knows rank 3 needs `/mma sync -n HL3` once;
+  others get it when they learn the rank. File: `Collections/Mikey/Paladin.lua`.
+  `/reload` first. Accepted in game (Mikey, 2027-01-02).
+
+- **0.2.78** (Mikey's ask, 2027-01-01: "totemic call doesn't need a macro").
+  Shamans get no Totemic Call macro. The list only had Totemic Recall, the
+  spell's Retail name. One already made isn't deleted. File:
+  `Collections/Default/Shaman.lua`. `/reload` is enough. Accepted in
+  game (Mikey, 2027-01-02).
+
 ## 2026-12-30: 0.2.75 -> 0.2.77, ~Bandage skips bandages you have no First Aid for; no Water Breathing macro
 
 - **0.2.77** (Mikey's ask, 2026-12-30). Shamans get no Water Breathing macro:

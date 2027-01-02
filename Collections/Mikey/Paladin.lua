@@ -12,6 +12,18 @@ ns.Collection("Mikey").PALADIN = {
         #showtooltip Lay on Hands
         /use [@mouseover,help,nodead] [@target,help,nodead] Lay on Hands
     ]] },
+
+    -- Same as auto mode's. Spelled out because HL3 below covers the spell (auto mode would otherwise skip it).
+    { name = "Holy Light", spells = { "Holy Light" }, body = [[
+        #showtooltip
+        /use [@mouseover,help,nodead] [@target,help,nodead] [@player] Holy Light
+    ]] },
+
+    -- Rank 3: a cheaper heal (0.2.79, Mikey's ask, 2027-01-01). Made once rank 3 is learned, as the druid's HT2.
+    { name = "HL3", spells = { "Holy Light" }, learn = "Holy Light(Rank 3)", body = [[
+        #showtooltip
+        /use [@mouseover,help,nodead] [@target,help,nodead] [@player] Holy Light(Rank 3)
+    ]] },
 }
 
 -- 0.2.26 (Mikey's ask, 2026-11-13): no macros for these blessings; mikey-halo's blessing ring and its Ring 2 bar

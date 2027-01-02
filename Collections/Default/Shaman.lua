@@ -67,4 +67,5 @@ ns.Exclude("SHAMAN", {
     "Call of the Ancestors",
     "Call of the Spirits",
     "Totemic Recall",
+    "Totemic Call",   -- 0.2.78 (Mikey's ask, 2027-01-01): Totemic Recall's name on Forever
 })
